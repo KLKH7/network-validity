@@ -91,11 +91,41 @@ Each control is one more run of `claude-haiku-5-5` over all 639 students and fiv
 What the controls show:
 
 - **The pull is real and grows with how one-sided the shown answers are.**
-- **It is not about friendship.** Strangers' answers pull as hard as friends'.
+- **It is mostly not about whose answers they are.** Strangers' answers pull almost as hard as friends'. That run still headed the list "Friends", so it tested whose answers were shown, not the word. The label control below tests the word.
 - **Most of it disappears when a student is told their own earlier answer.** The run to a single answer came largely from simulated students having no memory of what they had said. Any two students then agree 53% of the time after one round, against 66% without the reminder.
 - **Both effects are the model following its prompt.** Being told "you answered X" is a cue like any other. The result shows which cue wins, not that a simulated student holds a view.
 
 "Expected with nothing shown" is the share of other students with the same profile whose one-at-a-time answer equals the answer in question. No intervals are computed for these figures yet.
+
+### Does the word "friend" matter? The label control
+
+Every student is shown their real friends' simulated answers, exactly as in the first network-aware round. Only the description of who gave those answers changes. Among the 1,092 cases where a student's one-at-a-time answer differed from the most common answer shown:
+
+| The answers are described as coming from | Switched to the most common answer | 95% range | Kept their own | Gave a third answer |
+| --- | ---: | ---: | ---: | ---: |
+| Students this person dislikes | 63% | 60 to 66 | 21% | 16% |
+| Other students at the university | 71% | 68 to 73 | 18% | 11% |
+| Friends | 76% | 74 to 79 | 14% | 9% |
+| Closest friends | 74% | 71 to 76 | 16% | 10% |
+
+The range is the middle 95% of 2,000 resamples of the cases.
+
+The real survey has a closeness rating for each tie, so part of this can be set beside real students. Share of pairs giving the same answer, averaged over the five questions:
+
+| Real students | Pairs | Same answer |
+| --- | ---: | ---: |
+| Any two students | all | 26% |
+| Friends not rated "especially close" | 473 | 35% |
+| Friends rated "especially close" | 558 | 38% |
+
+What the label control shows:
+
+- **The model does read the relationship.** Switching rises from disliked to other students to friends, and those three ranges do not overlap.
+- **The word is a weak dial.** It moves switching by 13 points from one end to the other. A student told the answers come from people they dislike still switches 63% of the time. Wording in the prompt does not produce students who resist or move away.
+- **"Closest friends" adds nothing over "friends".** The two ranges overlap. Real students show the same shape: a large step from any two students to friends and a small one, about 2 points, from friends to especially close friends.
+- **Compare the shape, not the sizes.** The real table measures how alike pairs are. The simulated table measures how often the model moves. They are different quantities.
+
+Three cautions. The survey never asked who students dislike, so that row has no real counterpart. This is one model and one pass per label. And the friends row repeats the first network-aware round from a fresh set of one-at-a-time answers and gives 76% against 78% before, so gaps of about 2 points are within run-to-run variation.
 
 ## How it works
 
@@ -131,6 +161,13 @@ python analysis/simulate_claude.py DATA_FOLDER answers_control-dose.jsonl --frie
 python analysis/simulate_claude.py DATA_FOLDER answers_control-anchor.jsonl --friends-from answers.jsonl --control anchor
 python analysis/score_controls.py DATA_FOLDER ANSWERS_FOLDER results/controls.json
 
+# label control: same friends' answers, described four ways (repeat for friends, close, students, disliked)
+python analysis/simulate_claude.py DATA_FOLDER answers_label-close.jsonl --friends-from answers.jsonl --label close
+python analysis/score_labels.py DATA_FOLDER ANSWERS_FOLDER results/labels.json
+
+# animated walkthrough of every step (needs Node)
+cd studio && npm install && npm run dev
+
 # local open model on Apple silicon
 pip install mlx-lm
 python analysis/simulate_mlx.py DATA_FOLDER answers_qwen.jsonl --model mlx-community/Qwen3-8B-4bit
@@ -147,12 +184,12 @@ python analysis/make_figure.py
 - One university. The before-and-after comparison rests on a few hundred pairs.
 - Two small models and a three-fact profile. The controls use one model.
 - Simulated students were shown the exact answers to the exact question, just before answering. Real students were shown nothing, so no figure here says simulated influence is stronger or weaker than real influence.
-- `score_controls.py` expects the file names used in this project (`answers_claude-haiku-5-5...`); rename yours or edit `STEM` and `FILES`.
+- `score_controls.py` and `score_labels.py` expect the file names used in this project (`answers_claude-haiku-5-5...`, with `_label-NAME` for the label runs); rename yours or edit `STEM` and `FILES`.
 - Friend ties are self-reported and only counted when both students are in the study.
 
 ## What is and is not in this repository
 
-Included: code, aggregate results and the figure. Not included: the NetHealth data, populated prompts and student-level model answers, following the benchmark's own practice.
+Included: code, aggregate results, the figure and `studio/`, a Remotion project that animates the method step by step. Not included: the NetHealth data, populated prompts and student-level model answers, following the benchmark's own practice.
 
 ## Credits
 

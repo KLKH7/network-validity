@@ -1,0 +1,68 @@
+{
+ "model": "claude-haiku-5-5",
+ "labels": {
+  "disliked": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.63,
+   "switched_95": [
+    0.6026,
+    0.6575
+   ],
+   "kept": 0.2143,
+   "other": 0.1557,
+   "any_two_agree": 0.5182,
+   "friend_pairs_agree": 0.5738
+  },
+  "students": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.7079,
+   "switched_95": [
+    0.6804,
+    0.7344
+   ],
+   "kept": 0.1786,
+   "other": 0.1136,
+   "any_two_agree": 0.5676,
+   "friend_pairs_agree": 0.6751
+  },
+  "friends": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.7619,
+   "switched_95": [
+    0.7363,
+    0.7866
+   ],
+   "kept": 0.1447,
+   "other": 0.0934,
+   "any_two_agree": 0.6129,
+   "friend_pairs_agree": 0.7081
+  },
+  "close": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.7381,
+   "switched_95": [
+    0.7125,
+    0.7628
+   ],
+   "kept": 0.1584,
+   "other": 0.1035,
+   "any_two_agree": 0.6389,
+   "friend_pairs_agree": 0.7236
+  }
+ },
+ "wording": {
+  "disliked": "The students this person said they dislike at university answered this same question as follows:",
+  "students": "Some other students at the same university answered this same question as follows:",
+  "friends": "The students this person named as friends at university answered this same question as follows:",
+  "close": "The students this person named as their closest friends at university answered this same question as follows:"
+ },
+ "real_students": {
+  "especially_close": 0.3767,
+  "other_friends": 0.3546,
+  "any_two_students": 0.2629,
+  "pairs": {
+   "especially_close": 558,
+   "other_friends": 473
+  }
+ }
+}

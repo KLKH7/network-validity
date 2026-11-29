@@ -54,10 +54,32 @@ Your answer:'''
 
 
 FRIENDS = '''
-Friends:
-The students this person named as friends at university answered this same question as follows:
+{heading}:
+{sentence}
 {answers}
 '''
+
+# How the people whose answers are shown get described to the model.
+# name -> (heading, sentence introducing the answers, word used for each person)
+# The 'friends' entry is the wording every earlier run used. The label control shows the
+# SAME answers under a different entry, so any change in behaviour comes from the words alone.
+LABELS = {
+    'friends': ('Friends',
+                'The students this person named as friends at university answered this same question as follows:',
+                'Friend'),
+    # Stronger tie: does more closeness mean more copying?
+    'close': ('Closest friends',
+              'The students this person named as their closest friends at university answered this same question as follows:',
+              'Close friend'),
+    # No tie: does the word "friend" add anything over plain "other students"?
+    'students': ('Other students',
+                 'Some other students at the same university answered this same question as follows:',
+                 'Student'),
+    # Negative tie: can the model ever move away from what it is shown?
+    'disliked': ('Disliked students',
+                 'The students this person said they dislike at university answered this same question as follows:',
+                 'Disliked student'),
+}
 
 
 EARLIER = '''
@@ -78,13 +100,15 @@ def roster(folder):
     return basic, np.unique(e.to_numpy()), ties
 
 
-def prompt(row, item, friend_answers=None, own=None):
+def prompt(row, item, friend_answers=None, own=None, label='friends'):
     lines = ['- University cohort: Entered the University of Notre Dame in fall 2015']
     lines += [f'- {label}: {row[col]}' for col, label in PROFILE if pd.notna(row[col])]
     question, options = ITEMS[item]
     friends = ''
     if friend_answers:
-        friends = FRIENDS.format(answers='\n'.join(f'- Friend {i}: {a}' for i, a in enumerate(friend_answers, 1)))
+        heading, sentence, person = LABELS[label]
+        friends = FRIENDS.format(heading=heading, sentence=sentence,
+                                 answers='\n'.join(f'- {person} {i}: {a}' for i, a in enumerate(friend_answers, 1)))
     if own:
         friends = EARLIER.format(answer=own) + friends
     return TEMPLATE.format(demographics='\n'.join(lines), friends=friends, question=question,
@@ -122,6 +146,9 @@ def main():
                    help='strangers: show answers of random non-friends instead of friends. '
                         'dose: show four made-up friend answers, 0, 2 or 4 of which disagree with the student\'s own earlier answer. '
                         'anchor: show real friends\' answers and also the student\'s own earlier answer. All need --friends-from.')
+    a.add_argument('--label', choices=sorted(LABELS), default='friends',
+                   help='how the people whose answers are shown are described. The answers shown stay the same; '
+                        'only the wording changes. Needs --friends-from.')
     a.add_argument('--seed', type=int, default=20261122)
     a.add_argument('--friends-from', help='answers file from the previous round; each student is shown what their friends answered in it')
     args = a.parse_args()
@@ -167,9 +194,9 @@ def main():
         elif args.control == 'anchor':
             own = previous.get((student, item))
             extra = {'earlier': own}
-        text = prompt(basic.loc[student], item, shown, own)
+        text = prompt(basic.loc[student], item, shown, own, args.label)
         record = {'egoid': student, 'item': item, 'answer': None, 'raw': None, 'model': None,
-                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, **extra}
+                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, 'label': args.label, **extra}
         for _ in range(2):
             try:
                 record['raw'], record['model'] = ask(text, args.model, workdir)
