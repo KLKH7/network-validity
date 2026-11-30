@@ -225,6 +225,33 @@ This is what the prompts lack. Much of the change in real students is the whole 
 
 Two cautions. Fitted on half the students and tested on the other half, the friends term does not improve the prediction (squared error 0.0586 with it, 0.0583 without), so the weight is detectable across everyone but too small to help forecast an individual. And a positive weight cannot separate friends influencing each other from students choosing friends who were already heading the same way.
 
+### A small model trained on what students did
+
+Every run above changes only the prompt of a model whose weights stay fixed. This one changes the weights. `Qwen2.5-0.5B-Instruct` (494 million weights) is fine-tuned with LoRA, which trains a 4.4 million weight add-on and leaves the rest frozen.
+
+NetHealth surveyed the same students up to eight times. Each pair of consecutive surveys gives one example per student and question: the model is shown the profile, the survey round, the student's previous answer and their friends' previous answers, and is trained to produce the answer the student gave next. Three questions asked in most rounds are used (beer, wine or liquor, political party), giving 6,072 examples. Students are split 70/10/20 into train, validation and test, and no student is in more than one group. The prompt never says how people behave.
+
+On the 115 test students (1,256 answers, one sampled answer each):
+
+| | Untrained | Trained | Real students |
+| --- | ---: | ---: | ---: |
+| Answer differs from their previous one | 51% | 35% | 34% |
+| Switched to friends' most common answer | 23% | 15% | 16% |
+| Kept their own | 41% | 64% | 57% |
+| Gave a third answer | 36% | 21% | 28% |
+| Moved away from friends' answer (beer, wine) | 13% | 11% | 15% |
+| Any two students give the same answer | 38% | 25% | 26% |
+
+The middle four rows are from the 316 cases where a student's previous answer differed from their friends' most common one.
+
+- **Training brings back what prompting could not.** With a memory, the prompted model gave a third answer 3% of the time and moved away 1% to 3%. The trained model does so 21% and 11%, against 28% and 15% for these students. Variety across students matches the real figure.
+- **The untrained column is noise.** That model is weak: 43 of its answers were not valid options, and its third answers are closer to random choice than to behaviour.
+- **It matches the crowd, not the individual.** It gives the student's exact answer 52% of the time. Repeating each student's previous answer scores 66%. A model that samples realistic variety will lose to the safest guess on this measure, but it means nothing here shows the model knows which students change.
+- **It did not learn the trend.** Real students' drinking rises steadily across survey rounds. The trained model's does not.
+- **Whether it uses the friends' answers is not tested.** Its switching rate matches the real one, but no run replaces friends with non-friends.
+
+One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
+
 ## How it works
 
 1. **Friend pairs.** Take every friend a student named in the wave 2 network survey, keep pairs where both students took part, and treat ties as undirected.
@@ -279,6 +306,14 @@ python analysis/simulate_claude.py DATA_FOLDER answers_enc-history-passage-ancho
 # two-weight model of real change, fitted by gradient descent (no model needed)
 python analysis/influence_weights.py DATA_FOLDER results/influence_weights.json
 
+# a small model trained on real before-and-after answers (Apple silicon; keep MINI_FOLDER out of git)
+pip install mlx-lm
+python analysis/mini_build.py DATA_FOLDER MINI_FOLDER
+python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data MINI_FOLDER --mask-prompt --num-layers -1 \
+    --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path MINI_FOLDER/adapters --seed 20261130
+python analysis/mini_eval.py MINI_FOLDER results/mini_untrained.json --model Qwen/Qwen2.5-0.5B-Instruct
+python analysis/mini_eval.py MINI_FOLDER results/mini_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
+
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev
 
@@ -304,7 +339,7 @@ python analysis/make_figure.py
 
 ## What is and is not in this repository
 
-Included: code, aggregate results, the figure and `studio/`, a Remotion project that animates the method step by step. Not included: the NetHealth data, populated prompts and student-level model answers, following the benchmark's own practice.
+Included: code, aggregate results, the figure and `studio/`, a Remotion project that animates the method step by step. Not included: the NetHealth data, populated prompts, student-level model answers and the trained model weights, following the benchmark's own practice.
 
 ## Credits
 

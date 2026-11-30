@@ -1,0 +1,46 @@
+{
+ "model_name": "Qwen2.5-0.5B-Instruct",
+ "trained_on_real_students": false,
+ "test_examples": 1256,
+ "unparsed": 43,
+ "matches_the_real_answer": 0.3662,
+ "baseline_repeat_previous_answer": 0.6592,
+ "model": {
+  "answers": 1213,
+  "changed": 0.5087,
+  "cases_where_own_differed_from_friends": 300,
+  "switched": 0.23,
+  "kept": 0.4067,
+  "third": 0.3633,
+  "moved_away": 0.1307,
+  "any_two_agree": 0.3755,
+  "drinking_by_survey_round": {
+   "2": 0.468,
+   "3": 0.503,
+   "4": 0.534,
+   "5": 0.523,
+   "6": 0.513,
+   "7": 0.539,
+   "8": 0.51
+  }
+ },
+ "real_students": {
+  "answers": 1256,
+  "changed": 0.3408,
+  "cases_where_own_differed_from_friends": 316,
+  "switched": 0.1582,
+  "kept": 0.5665,
+  "third": 0.2753,
+  "moved_away": 0.1535,
+  "any_two_agree": 0.2591,
+  "drinking_by_survey_round": {
+   "2": 0.347,
+   "3": 0.411,
+   "4": 0.397,
+   "5": 0.444,
+   "6": 0.481,
+   "7": 0.5,
+   "8": 0.523
+  }
+ }
+}
