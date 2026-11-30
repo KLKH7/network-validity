@@ -110,6 +110,42 @@
      "Strongly oppose": 0.176
     }
    }
+  },
+  "health": {
+   "examples": 449,
+   "unparsed": 389,
+   "matches_the_real_answer": 0.0646,
+   "baseline_repeat_previous_answer": 0.6147,
+   "model": {
+    "answers": 60,
+    "changed": 0.0333,
+    "cases_where_own_differed_from_friends": 9,
+    "switched": 0.1111,
+    "kept": 0.8889,
+    "third": 0.0,
+    "any_two_agree": 0.5453,
+    "share_giving_each_option": {
+     "Excellent": 0.1,
+     "Good": 0.75,
+     "Fair": 0.133,
+     "Poor": 0.017
+    }
+   },
+   "real_students": {
+    "answers": 449,
+    "changed": 0.3853,
+    "cases_where_own_differed_from_friends": 99,
+    "switched": 0.3737,
+    "kept": 0.5051,
+    "third": 0.1212,
+    "any_two_agree": 0.485,
+    "share_giving_each_option": {
+     "Excellent": 0.183,
+     "Good": 0.653,
+     "Fair": 0.151,
+     "Poor": 0.013
+    }
+   }
   }
  }
 }

@@ -281,6 +281,33 @@ The ranges treat the five answers per case as independent, which they are not, s
 
 So what the model learned is how these students change on these questions, not how people behave. The caffeine and tobacco wording was written for this test and may differ from the study's questionnaire.
 
+**Does training on more questions fix that?** Not here. A second model was trained on 79 questions from the same survey instead of 3: 14 activities, party, naps, the 44 Big Five statements, 10 self-esteem statements and 9 stress items, at most 150 training examples each (11,850 in all). Four questions were kept out of training entirely. Same held-out students:
+
+| Unseen question | What happened | 3-question model | 79-question model | Real students |
+| --- | --- | ---: | ---: | ---: |
+| Caffeine | Answer differs from their last one | 48% | 59% | 42% |
+| | Said "Three times a week or more" | 16% | 30% | 40% |
+| Tobacco | Answer differs from their last one | 36% | 55% | 12% |
+| | Said "Not at all" | 58% | 41% | 88% |
+| General health (new scale) | Gave a valid option | 60 of 449 | 230 of 449 | all |
+| | Said "Good", among valid answers | 75% | 11% | 65% |
+| Legalising marijuana | Gave a valid option | 2 of 68 | 0 of 68 | all |
+
+And on the three original questions (beer, wine or liquor, party) it got worse:
+
+| | 3-question model | 79-question model | Real students |
+| --- | ---: | ---: | ---: |
+| Answer differs from their last one | 35% | 61% | 34% |
+| Kept own answer, when friends differed | 64% | 42% | 57% |
+| Said exactly what the student said | 52% | 32% | repeating the last answer scores 66% |
+
+- Two small gains: heavy caffeine use is guessed more often, and a valid option is given on the health question four times as often. Everything else is flat or worse.
+- Part of the reason is measured: in the wider training set real answers changed 47% of the time, because agree-or-disagree statements move between surveys far more than drinking does. The model has students changing even more often than that (61%), so this is not the whole explanation.
+- Two more reasons are likely but untested: each question got few examples and was seen about once, and the model is very small.
+- More questions is not the same as more variety. All 79 come from one survey of one university, and 63 of them share two answer scales.
+
+The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
+
 One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
 
 ## How it works
@@ -346,6 +373,13 @@ python analysis/mini_eval.py MINI_FOLDER results/mini_untrained.json --model Qwe
 python analysis/mini_eval.py MINI_FOLDER results/mini_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
 python analysis/mini_control.py DATA_FOLDER MINI_FOLDER results/mini_control.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
 python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
+
+# the same small model trained on 79 questions instead of 3, tested on questions it never saw
+python analysis/mini_wide_build.py DATA_FOLDER MINI_FOLDER WIDE_FOLDER
+python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data WIDE_FOLDER --mask-prompt --num-layers -1 \
+    --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path WIDE_FOLDER/adapters --seed 20261130
+python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_wide.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter WIDE_FOLDER/adapters
+python analysis/mini_eval.py MINI_FOLDER results/mini_wide.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter WIDE_FOLDER/adapters
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

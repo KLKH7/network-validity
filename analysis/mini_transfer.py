@@ -36,6 +36,7 @@ UNSEEN = {
     'caffeine': ('usecaffine_', ACTIVITY + ' Had drinks with caffeine', FREQUENCY, range(1, 9)),
     'tobacco': ('usetobacco_', ACTIVITY + ' Used tobacco', FREQUENCY, range(1, 9)),
     'marijuana': ('marijuana_', 'Do you favor or oppose the legalization of the use of marijuana?', MARIJUANA, range(1, 3)),
+    'health': ('Health_', 'In general, how would you describe your health?', ['Excellent', 'Good', 'Fair', 'Poor'], range(1, 9)),
 }
 
 
