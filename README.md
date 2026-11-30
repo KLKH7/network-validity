@@ -263,6 +263,24 @@ Showing the real friends adds about 4 points over non-friends and 5 over nothing
 
 The ranges treat the five answers per case as independent, which they are not, so they are too narrow and the first two rows may overlap.
 
+**Does it carry over to questions it was not trained on?** Mostly not. The same held-out students, on three questions that never appeared in training:
+
+| Unseen question | What happened | Trained model | Real students |
+| --- | --- | ---: | ---: |
+| Caffeine (same answer scale) | Answer differs from their last one | 48% | 42% |
+| | Gave a third answer | 38% | 38% |
+| | Said "Three times a week or more" | 16% | 40% |
+| Tobacco (same answer scale) | Answer differs from their last one | 36% | 12% |
+| | Said "Not at all" | 58% | 88% |
+| | Any two students agree | 41% | 78% |
+| Legalising marijuana (an opinion, different scale) | Gave a valid option | 2 of 68 | all |
+
+- On caffeine the amount of change carries over, but the answers themselves are wrong: it expects caffeine to look like beer.
+- On tobacco it has students changing three times as often as they do, and misses that nearly everyone says "Not at all".
+- On an opinion question with a different scale it stops giving valid options at all. It has learned the answer sets of its three training questions.
+
+So what the model learned is how these students change on these questions, not how people behave. The caffeine and tobacco wording was written for this test and may differ from the study's questionnaire.
+
 One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
 
 ## How it works
@@ -327,6 +345,7 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data MINI_FOL
 python analysis/mini_eval.py MINI_FOLDER results/mini_untrained.json --model Qwen/Qwen2.5-0.5B-Instruct
 python analysis/mini_eval.py MINI_FOLDER results/mini_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
 python analysis/mini_control.py DATA_FOLDER MINI_FOLDER results/mini_control.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
+python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

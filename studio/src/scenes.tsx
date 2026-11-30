@@ -324,6 +324,62 @@ export const S16Weights: React.FC = () => (
   </Scene>
 );
 
+/** 17. Train a small model on what real students did. */
+export const S17Trained: React.FC = () => (
+  <Scene
+    step="Step 17 · Train it instead"
+    title="A small model, trained on real answers"
+    takeaway="Trained on 4,190 real before-and-after answers, tested on students it never saw."
+    takeawayAt={190}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      Share who changed to an answer that was neither their own nor their friends’
+    </Appear>
+    <Bar label="Prompted, with memory" value={3} max={40} at={60} color={C.sim} />
+    <Bar label="Small model, untrained (noise)" value={36} max={40} at={95} color={C.dim} />
+    <Bar label="Small model, trained" value={21} max={40} at={130} color={C.good} />
+    <Bar label="Real students" value={28} max={40} at={165} color={C.real} />
+  </Scene>
+);
+
+/** 18. The control: does the trained model read the friends line? */
+export const S18TrainedControl: React.FC = () => (
+  <Scene
+    step="Step 18 · Check it uses friends"
+    title="Does the trained model read its friends?"
+    takeaway="A small friend effect, about the size real students show. It no longer copies any list."
+    takeawayAt={185}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      How often it gives the real friends’ most common answer, when shown…
+    </Appear>
+    <Bar label="The real friends’ answers" value={16} max={30} at={60} color={C.good} />
+    <Bar label="Random non-friends’ answers" value={13} max={30} at={95} color={C.sim} />
+    <Bar label="Nothing" value={11} max={30} at={130} color={C.dim} />
+    <Bar label="Real students" value={16} max={30} at={165} color={C.real} />
+  </Scene>
+);
+
+/** 19. The limit: it does not carry over to questions it never saw. */
+export const S19Transfer: React.FC = () => (
+  <Scene
+    step="Step 19 · The limit"
+    title="New questions? Mostly no."
+    takeaway="It learned how these students change on these questions, not how people behave."
+    takeawayAt={190}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      Tobacco, never seen in training: share whose answer changed
+    </Appear>
+    <Bar label="Trained model" value={36} max={100} at={60} color={C.good} />
+    <Bar label="Real students" value={12} max={100} at={90} color={C.real} />
+    <Appear at={125} style={{ fontSize: 44, color: C.dim }}>
+      An opinion question with a different scale: valid answers
+    </Appear>
+    <Bar label="Trained model" value={3} max={100} at={150} color={C.good} />
+  </Scene>
+);
+
 export const SCENES: { id: string; component: React.FC }[] = [
   { id: "01-Question", component: S1Question },
   { id: "02-Data", component: S2Data },
@@ -341,4 +397,7 @@ export const SCENES: { id: string; component: React.FC }[] = [
   { id: "14-Direction", component: S14Direction },
   { id: "15-SemesterPassed", component: S15Passage },
   { id: "16-TwoWeights", component: S16Weights },
+  { id: "17-TrainedModel", component: S17Trained },
+  { id: "18-TrainedControl", component: S18TrainedControl },
+  { id: "19-TransferLimit", component: S19Transfer },
 ];
