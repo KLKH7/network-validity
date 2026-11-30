@@ -291,6 +291,39 @@ export const S14Direction: React.FC = () => (
   </Scene>
 );
 
+/** 15. A fix that failed: telling the student a semester has passed. */
+export const S15Passage: React.FC = () => (
+  <Scene
+    step="Step 15 · A fix that failed"
+    title="“A semester has passed”"
+    takeaway="It loosened the memory, but the student went to its friends, not its own way."
+    takeawayAt={190}
+  >
+    <Bar label="Memory: switched to friends" value={19} max={100} at={30} color={C.good} />
+    <Bar label="+ semester passed: switched" value={54} max={100} at={65} color={C.sim} />
+    <Bar label="Memory: moved away" value={1} max={100} at={105} color={C.good} />
+    <Bar label="+ semester passed: moved away" value={3} max={100} at={135} color={C.sim} />
+    <Bar label="Real students: moved away" value={23} max={100} at={165} color={C.real} />
+  </Scene>
+);
+
+/** 16. The two-weight model fitted to real students. */
+export const S16Weights: React.FC = () => (
+  <Scene
+    step="Step 16 · A two-weight model"
+    title="How much is you, how much is your friends?"
+    takeaway="Real students keep 74% of their own position and take 16% from friends. The campus moves underneath."
+    takeawayAt={185}
+  >
+    <Appear at={25} style={{ fontSize: 42, color: C.dim }}>
+      where you end up = w_own × where you were + w_friends × where your friends were
+    </Appear>
+    <Bar label="Weight on yourself" value={74} max={100} at={60} color={C.real} />
+    <Bar label="Weight on your friends" value={16} max={100} at={95} color={C.real} />
+    <Bar label="Weight on random non-friends" value={1} max={100} at={130} color={C.dim} />
+  </Scene>
+);
+
 export const SCENES: { id: string; component: React.FC }[] = [
   { id: "01-Question", component: S1Question },
   { id: "02-Data", component: S2Data },
@@ -306,4 +339,6 @@ export const SCENES: { id: string; component: React.FC }[] = [
   { id: "12-RealTarget", component: S12RealTarget },
   { id: "13-MemoryAndHistory", component: S13Grid },
   { id: "14-Direction", component: S14Direction },
+  { id: "15-SemesterPassed", component: S15Passage },
+  { id: "16-TwoWeights", component: S16Weights },
 ];
