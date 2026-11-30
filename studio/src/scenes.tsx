@@ -380,6 +380,28 @@ export const S19Transfer: React.FC = () => (
   </Scene>
 );
 
+/** 20. More questions from the same survey did not fix it. */
+export const S20Wider: React.FC = () => (
+  <Scene
+    step="Step 20 · Train on more questions"
+    title="79 questions instead of 3. Still no."
+    takeaway="More questions from one survey is not more variety."
+    takeawayAt={200}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      Tobacco, never seen in training: share whose answer changed
+    </Appear>
+    <Bar label="Trained on 3 questions" value={36} max={100} at={55} color={C.good} />
+    <Bar label="Trained on 79 questions" value={55} max={100} at={85} color={C.sim} />
+    <Bar label="Real students" value={12} max={100} at={115} color={C.real} />
+    <Appear at={145} style={{ fontSize: 44, color: C.dim }}>
+      Beer, wine and party, the original three: share whose answer changed
+    </Appear>
+    <Bar label="Trained on 79 questions" value={61} max={100} at={165} color={C.sim} />
+    <Bar label="Real students" value={34} max={100} at={185} color={C.real} />
+  </Scene>
+);
+
 export const SCENES: { id: string; component: React.FC }[] = [
   { id: "01-Question", component: S1Question },
   { id: "02-Data", component: S2Data },
@@ -400,4 +422,5 @@ export const SCENES: { id: string; component: React.FC }[] = [
   { id: "17-TrainedModel", component: S17Trained },
   { id: "18-TrainedControl", component: S18TrainedControl },
   { id: "19-TransferLimit", component: S19Transfer },
+  { id: "20-WiderTraining", component: S20Wider },
 ];
