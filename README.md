@@ -175,12 +175,55 @@ Three questions were asked both times and have ordered options (beer, wine or li
 | Simulated, shared history, no memory | 662 | 78% | 5% | 13% | 3% | 1% |
 | Simulated, list with memory | 663 | 19% | 4% | 76% | 1% | 0% |
 | Simulated, shared history with memory | 663 | 29% | 4% | 66% | 1% | 0% |
+| Simulated, list with memory, told a semester passed | 663 | 49% | 10% | 38% | 3% | 1% |
+| Simulated, shared history with memory, told a semester passed | 663 | 57% | 8% | 34% | 1% | 1% |
 
 - **Real students who change mostly do not move toward their friends.** 23% move away against 8% partway toward. Friendship shows as a modest tilt: compared with non-friends, more land on or move toward the answer (25% against 17%) and fewer move away (23% against 27%).
 - **The simulated student almost never moves away** (1% to 3%). It copies or it repeats itself.
-- A likely reason for the real "away" moves is that everyone changes in the same direction at university, for example drinking more than at home, whatever their friends said beforehand. That is not tested here.
+- A likely reason for the real "away" moves is that everyone changes in the same direction at university, for example drinking more than at home, whatever their friends said beforehand. The two-weight model below supports this: the campus average for both drinking questions rose sharply over the semester.
 
 A partial move needs the friends' answer to be at least two steps away. In those 135 real cases, 21% moved partway toward and 10% landed on it. No intervals are computed for the direction figures yet.
+
+### Telling the student a semester has passed
+
+A fix aimed at the missing third column. After the student's own earlier answer, the prompt adds that the answer was given the summer before university, that it is now February 2016, and that the student has since spent a semester living away from home with new classes, a new routine and new people. It states the gap and nothing about whether people change.
+
+| Friends presented as | Memory | Told a semester passed | Switched | 95% range | Kept their own | Gave a third answer |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| A list | yes | no | 19% | 16 to 21 | 78% | 3% |
+| A list | yes | yes | 54% | 51 to 56 | 37% | 10% |
+| Shared history | yes | no | 30% | 28 to 33 | 66% | 3% |
+| Shared history | yes | yes | 59% | 56 to 62 | 33% | 8% |
+| *Real students, one semester* | | | *15%* | *11 to 18* | *55%* | *30%* |
+
+**It did not work.** The passage of time loosened the hold of the earlier answer, but the simulated student did not go its own way. It went to its friends: switching rose from 19% to 54%, and moving away from the friends' answer rose only from 1% to 3%, against 23% for real students (see the direction table above). The model reads "time has passed" as permission to change, and the only direction on the page is the friends' answers.
+
+### A two-weight model of real change
+
+A small model fitted to the real students, with no language model involved. Each answer is put on a 0 to 1 scale and measured as a distance from the campus average at that time, on the three ordered questions asked both times.
+
+    where a student ends up  =  w_own × where they were  +  w_friends × where their friends were
+
+The two weights are found by gradient descent written out by hand in `influence_weights.py`, and checked against the exact least-squares answer (identical to three decimal places).
+
+| Whose earlier answers are used | w_own | 95% range | w_friends | 95% range |
+| --- | ---: | ---: | ---: | ---: |
+| Friends | 0.74 | 0.66 to 0.82 | 0.16 | 0.08 to 0.25 |
+| Random non-friends in their place | 0.78 | 0.71 to 0.86 | 0.01 | -0.06 to 0.09 |
+
+A student keeps about three quarters of their own distance from the average and takes on about a sixth of their friends'. Random non-friends get a weight of zero. The weights sum to about 0.9, so students also drift a little back toward the average.
+
+The campus average itself moved over the semester:
+
+| Question | Campus average before | After |
+| --- | ---: | ---: |
+| Drank beer | 0.25 | 0.40 |
+| Drank wine or liquor | 0.27 | 0.43 |
+| Legalising marijuana | 0.49 | 0.47 |
+
+This is what the prompts lack. Much of the change in real students is the whole population moving, which is a fact about the world and not about any one student or their friends. No wording of a single student's prompt contains it.
+
+Two cautions. Fitted on half the students and tested on the other half, the friends term does not improve the prediction (squared error 0.0586 with it, 0.0583 without), so the weight is detectable across everyone but too small to help forecast an individual. And a positive weight cannot separate friends influencing each other from students choosing friends who were already heading the same way.
 
 ## How it works
 
@@ -228,6 +271,13 @@ python analysis/simulate_claude.py DATA_FOLDER answers_enc-history.jsonl --frien
 python analysis/simulate_claude.py DATA_FOLDER answers_enc-history-anchor.jsonl --friends-from answers.jsonl --encoding history --control anchor
 python analysis/score_encodings.py DATA_FOLDER ANSWERS_FOLDER results/encodings.json
 python analysis/direction_of_change.py DATA_FOLDER ANSWERS_FOLDER results/direction.json
+
+# the same two memory cells, also told that a semester has passed (rescore afterwards)
+python analysis/simulate_claude.py DATA_FOLDER answers_enc-passage-anchor.jsonl --friends-from answers.jsonl --control anchor --passage
+python analysis/simulate_claude.py DATA_FOLDER answers_enc-history-passage-anchor.jsonl --friends-from answers.jsonl --control anchor --passage --encoding history
+
+# two-weight model of real change, fitted by gradient descent (no model needed)
+python analysis/influence_weights.py DATA_FOLDER results/influence_weights.json
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

@@ -108,6 +108,40 @@
     "away": 0.0066,
     "sideways": 0.0
    }
+  },
+  "list, with memory, semester passed": {
+   "cases": 663,
+   "switched": 0.4932,
+   "toward": 0.098,
+   "kept": 0.3756,
+   "away": 0.0271,
+   "sideways": 0.006,
+   "average_share_of_gap_closed": 0.5078,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.4572,
+    "toward": 0.2138,
+    "kept": 0.3092,
+    "away": 0.0197,
+    "sideways": 0.0
+   }
+  },
+  "history, with memory, semester passed": {
+   "cases": 663,
+   "switched": 0.5671,
+   "toward": 0.0784,
+   "kept": 0.3363,
+   "away": 0.0121,
+   "sideways": 0.006,
+   "average_share_of_gap_closed": 0.5894,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.5197,
+    "toward": 0.1711,
+    "kept": 0.3026,
+    "away": 0.0066,
+    "sideways": 0.0
+   }
   }
  },
  "simulated_all_ordered_questions": {
@@ -175,6 +209,40 @@
     "switched": 0.3035,
     "toward": 0.0863,
     "kept": 0.6038,
+    "away": 0.0064,
+    "sideways": 0.0
+   }
+  },
+  "list, with memory, semester passed": {
+   "cases": 836,
+   "switched": 0.5335,
+   "toward": 0.0801,
+   "kept": 0.3589,
+   "away": 0.0227,
+   "sideways": 0.0048,
+   "average_share_of_gap_closed": 0.5459,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.4601,
+    "toward": 0.2141,
+    "kept": 0.3035,
+    "away": 0.0224,
+    "sideways": 0.0
+   }
+  },
+  "history, with memory, semester passed": {
+   "cases": 836,
+   "switched": 0.61,
+   "toward": 0.0646,
+   "kept": 0.311,
+   "away": 0.0096,
+   "sideways": 0.0048,
+   "average_share_of_gap_closed": 0.6289,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.524,
+    "toward": 0.1725,
+    "kept": 0.2971,
     "away": 0.0064,
     "sideways": 0.0
    }

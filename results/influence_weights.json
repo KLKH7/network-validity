@@ -1,0 +1,72 @@
+{
+ "campus_average_before_and_after": {
+  "marijuana_2": [
+   0.49,
+   0.465
+  ],
+  "usebeer_2": [
+   0.246,
+   0.401
+  ],
+  "usewine_2": [
+   0.265,
+   0.428
+  ]
+ },
+ "friends": {
+  "rows_train": 484,
+  "rows_test": 480,
+  "w_own": 0.682,
+  "w_friends": 0.227,
+  "exact_formula_gives": [
+   0.682,
+   0.227
+  ],
+  "test_error": {
+   "this model": 0.05858,
+   "same model without the friends term": 0.05828,
+   "guess: everyone keeps their distance from average": 0.06048,
+   "guess: everyone ends up average": 0.11235
+  },
+  "all_students": {
+   "w_own": 0.738,
+   "w_friends": 0.162
+  },
+  "w_own_95": [
+   0.656,
+   0.815
+  ],
+  "w_friends_95": [
+   0.077,
+   0.254
+  ]
+ },
+ "random_non_friends_in_place_of_friends": {
+  "rows_train": 484,
+  "rows_test": 480,
+  "w_own": 0.741,
+  "w_friends": -0.003,
+  "exact_formula_gives": [
+   0.741,
+   -0.003
+  ],
+  "test_error": {
+   "this model": 0.05829,
+   "same model without the friends term": 0.05828,
+   "guess: everyone keeps their distance from average": 0.06048,
+   "guess: everyone ends up average": 0.11235
+  },
+  "all_students": {
+   "w_own": 0.779,
+   "w_friends": 0.012
+  },
+  "w_own_95": [
+   0.705,
+   0.856
+  ],
+  "w_friends_95": [
+   -0.062,
+   0.086
+  ]
+ }
+}

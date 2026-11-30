@@ -42,7 +42,9 @@ MARRIAGE = ['Strongly agree', 'Agree', 'Neither agree nor disagree', 'Disagree',
 SCALES = {'usebeer_2': ('usebeer_1', FREQUENCY), 'usewine_2': ('usewine_1', FREQUENCY),
           'marijuana_2': ('marijuana_1', MARIJUANA), 'gaymarriage_2': (None, MARRIAGE)}
 RUNS = {'list, no memory': '_label-friends', 'list, with memory': '_control-anchor',
-        'history, no memory': '_enc-history', 'history, with memory': '_enc-history-anchor'}
+        'history, no memory': '_enc-history', 'history, with memory': '_enc-history-anchor',
+        'list, with memory, semester passed': '_enc-passage-anchor',
+        'history, with memory, semester passed': '_enc-history-passage-anchor'}
 SEED = 20261129
 
 

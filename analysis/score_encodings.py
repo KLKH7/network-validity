@@ -22,7 +22,10 @@ from score_labels import load, score_label
 from simulate_claude import roster
 
 CELLS = {'list, no memory': '_label-friends', 'list, with memory': '_control-anchor',
-         'history, no memory': '_enc-history', 'history, with memory': '_enc-history-anchor'}
+         'history, no memory': '_enc-history', 'history, with memory': '_enc-history-anchor',
+         # the two memory cells again, also told that a semester has passed
+         'list, with memory, semester passed': '_enc-passage-anchor',
+         'history, with memory, semester passed': '_enc-history-passage-anchor'}
 
 
 def main():

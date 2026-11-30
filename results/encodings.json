@@ -48,6 +48,30 @@
    "other": 0.0339,
    "any_two_agree": 0.5408,
    "friend_pairs_agree": 0.6235
+  },
+  "list, with memory, semester passed": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.5357,
+   "switched_95": [
+    0.5055,
+    0.565
+   ],
+   "kept": 0.3654,
+   "other": 0.0989,
+   "any_two_agree": 0.5944,
+   "friend_pairs_agree": 0.7145
+  },
+  "history, with memory, semester passed": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.5925,
+   "switched_95": [
+    0.5632,
+    0.6227
+   ],
+   "kept": 0.3306,
+   "other": 0.0769,
+   "any_two_agree": 0.5857,
+   "friend_pairs_agree": 0.6962
   }
  },
  "real_students_one_semester": {

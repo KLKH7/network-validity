@@ -104,6 +104,17 @@ When first asked this same question, this person answered: {answer}
 '''
 
 
+# Says that time has gone by since the earlier answer. Real students gave their first
+# answer the summer before university and their second after one semester, and about a
+# third of them changed to something that was neither their own answer nor their friends'.
+# The text states only facts about the gap. It never says that people change, because
+# whether the simulated student changes is what the run measures.
+PASSAGE = '''
+Time since then:
+That earlier answer was given in the summer of 2015, before this person arrived at university. It is now February 2016. In between they have spent a full semester living away from home in a dorm, with new classes, a new routine and new people around them.
+'''
+
+
 def roster(folder):
     net = pd.read_csv(folder + '/NetWorkSurvey.csv', low_memory=False)
     basic = pd.read_csv(folder + '/BasicSurvey.csv', low_memory=False).set_index('egoid')
@@ -133,7 +144,7 @@ def tie_details(folder):
     return details
 
 
-def prompt(row, item, friend_answers=None, own=None, label='friends', described=None):
+def prompt(row, item, friend_answers=None, own=None, label='friends', described=None, passage=False):
     """`described`, when given, holds one description per friend and switches to the history wording."""
     lines = ['- University cohort: Entered the University of Notre Dame in fall 2015']
     lines += [f'- {label}: {row[col]}' for col, label in PROFILE if pd.notna(row[col])]
@@ -146,7 +157,7 @@ def prompt(row, item, friend_answers=None, own=None, label='friends', described=
         friends = FRIENDS.format(heading=heading, sentence=sentence,
                                  answers='\n'.join(f'- {person} {i}: {a}' for i, a in enumerate(friend_answers, 1)))
     if own:
-        friends = EARLIER.format(answer=own) + friends
+        friends = EARLIER.format(answer=own) + (PASSAGE if passage else '') + friends
     return TEMPLATE.format(demographics='\n'.join(lines), friends=friends, question=question,
                            options='\n'.join('  - ' + o for o in options))
 
@@ -189,11 +200,15 @@ def main():
                    help='list: friends are a labelled list of answers (every earlier run). '
                         'history: friends are described as people the student knows, with real closeness and contact. '
                         'Can be combined with --control anchor. Needs --friends-from.')
+    a.add_argument('--passage', action='store_true',
+                   help='also say that a semester of university has passed since the earlier answer. Needs --control anchor.')
     a.add_argument('--seed', type=int, default=20261122)
     a.add_argument('--friends-from', help='answers file from the previous round; each student is shown what their friends answered in it')
     args = a.parse_args()
     if args.encoding == 'history' and (args.control in ('strangers', 'dose') or args.label != 'friends'):
         a.error('--encoding history describes real friends, so it cannot be used with strangers, dose or another label')
+    if args.passage and args.control != 'anchor':
+        a.error('--passage refers to the earlier answer, so it needs --control anchor')
     basic, students, ties = roster(args.folder)
     details = tie_details(args.folder) if args.encoding == 'history' else {}
     everyone = [int(s) for s in students]
@@ -239,9 +254,9 @@ def main():
         elif args.control == 'anchor':
             own = previous.get((student, item))
             extra = {'earlier': own}
-        text = prompt(basic.loc[student], item, shown, own, args.label, described)
+        text = prompt(basic.loc[student], item, shown, own, args.label, described, args.passage)
         record = {'egoid': student, 'item': item, 'answer': None, 'raw': None, 'model': None,
-                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, 'label': args.label, 'encoding': args.encoding, **extra}
+                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, 'label': args.label, 'encoding': args.encoding, 'passage': args.passage, **extra}
         for _ in range(2):
             try:
                 record['raw'], record['model'] = ask(text, args.model, workdir)
