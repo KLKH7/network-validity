@@ -240,6 +240,57 @@ export const S11RealCloseness: React.FC = () => (
   </Scene>
 );
 
+/** 12. The real target: how much real students actually moved. */
+export const S12RealTarget: React.FC = () => (
+  <Scene
+    step="Step 12 · A real target"
+    title="How much do real students move?"
+    takeaway="Real: 15% move to their friends’ answer. Simulated: 76%. Five times too much."
+    takeawayAt={185}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      Answer before university differed from friends’. One semester later…
+    </Appear>
+    <Bar label="Moved to friends’ answer" value={15} max={100} at={55} color={C.real} />
+    <Bar label="Kept their own" value={55} max={100} at={85} color={C.real} />
+    <Bar label="Gave a third answer" value={30} max={100} at={115} color={C.real} />
+    <Bar label="Simulated: moved to friends’" value={76} max={100} at={150} color={C.sim} />
+  </Scene>
+);
+
+/** 13. The two-by-two: memory and shared history. */
+export const S13Grid: React.FC = () => (
+  <Scene
+    step="Step 13 · Memory and shared history"
+    title="Two fixes, tested separately"
+    takeaway="Memory is the big dial. Describing friends richly only matters once memory is there."
+    takeawayAt={190}
+  >
+    <Bar label="List of answers, no memory" value={76} max={100} at={30} color={C.sim} />
+    <Bar label="Friends described, no memory" value={77} max={100} at={60} color={C.sim} />
+    <Bar label="List + own earlier answer" value={19} max={100} at={95} color={C.good} />
+    <Bar label="Friends described + own answer" value={30} max={100} at={125} color={C.good} />
+    <Bar label="Real students" value={15} max={100} at={160} color={C.real} />
+  </Scene>
+);
+
+/** 14. Direction: real students often move away; simulated ones never do. */
+export const S14Direction: React.FC = () => (
+  <Scene
+    step="Step 14 · Which way did they move?"
+    title="Real students drift. Simulated ones don’t."
+    takeaway="The model copies or repeats itself. Nothing in the prompt stands for a semester of life."
+    takeawayAt={180}
+  >
+    <Appear at={25} style={{ fontSize: 44, color: C.dim }}>
+      Share who moved further away from their friends’ answer
+    </Appear>
+    <Bar label="Real students" value={23} max={30} at={60} color={C.real} />
+    <Bar label="Simulated, no memory" value={3} max={30} at={100} color={C.sim} />
+    <Bar label="Simulated, with memory" value={1} max={30} at={135} color={C.good} />
+  </Scene>
+);
+
 export const SCENES: { id: string; component: React.FC }[] = [
   { id: "01-Question", component: S1Question },
   { id: "02-Data", component: S2Data },
@@ -252,4 +303,7 @@ export const SCENES: { id: string; component: React.FC }[] = [
   { id: "09-Collapse", component: S9Collapse },
   { id: "10-LabelControl", component: S10Labels },
   { id: "11-RealCloseness", component: S11RealCloseness },
+  { id: "12-RealTarget", component: S12RealTarget },
+  { id: "13-MemoryAndHistory", component: S13Grid },
+  { id: "14-Direction", component: S14Direction },
 ];

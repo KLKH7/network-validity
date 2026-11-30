@@ -154,11 +154,11 @@ Among the 1,092 cases where the student's earlier answer differed from the most 
 | A list | no | 76% | 74 to 79 | 14% | 9% |
 | Shared history | no | 77% | 74 to 79 | 15% | 8% |
 | A list | yes | 19% | 16 to 21 | 78% | 3% |
-| Shared history | yes | 31% | 28 to 33 | 66% | 3% |
+| Shared history | yes | 30% | 28 to 33 | 66% | 3% |
 | *Real students, one semester* | | *15%* | *11 to 18* | *55%* | *30%* |
 
 - **Memory is the large effect.** It takes switching from 76% to 19%. The list-with-memory cell repeats the earlier "own earlier answer" control from a fresh set of starting answers and gives the same 19%.
-- **Shared history does nothing by itself**, and **raises switching from 19% to 31% once memory is present.** Describing friends as close and seen daily gives their answers more weight, but only when the student has an answer of their own to weigh them against.
+- **Shared history does nothing by itself**, and **raises switching from 19% to 30% once memory is present.** Describing friends as close and seen daily gives their answers more weight, but only when the student has an answer of their own to weigh them against.
 - **No cell produces the third column.** About 30% of real students change to an answer that is neither their own nor their friends'. The simulated student does this 3% of the time once it has a memory.
 
 The real row covers four questions over a semester and the simulated rows cover five questions in one step, so the comparison is of pattern, not of size.
@@ -169,14 +169,14 @@ Three questions were asked both times and have ordered options (beer, wine or li
 
 | | Cases | Landed on it | Partway toward | Kept | Moved away | Same distance, other side |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Real students, friends | 363 | 17% | 8% | 49% | 23% | 4% |
-| Real students, random non-friends | 426 | 11% | 7% | 51% | 28% | 4% |
+| Real students, friends | 363 | 17% | 8% | 48% | 23% | 4% |
+| Real students, random non-friends | 426 | 11% | 7% | 51% | 27% | 4% |
 | Simulated, list, no memory | 663 | 77% | 8% | 11% | 3% | 1% |
 | Simulated, shared history, no memory | 662 | 78% | 5% | 13% | 3% | 1% |
-| Simulated, list with memory | 663 | 20% | 4% | 76% | 1% | 0% |
+| Simulated, list with memory | 663 | 19% | 4% | 76% | 1% | 0% |
 | Simulated, shared history with memory | 663 | 29% | 4% | 66% | 1% | 0% |
 
-- **Real students who change mostly do not move toward their friends.** 23% move away against 8% partway toward. Friendship shows as a modest tilt: compared with non-friends, more land on or move toward the answer (25% against 17%) and fewer move away (23% against 28%).
+- **Real students who change mostly do not move toward their friends.** 23% move away against 8% partway toward. Friendship shows as a modest tilt: compared with non-friends, more land on or move toward the answer (25% against 17%) and fewer move away (23% against 27%).
 - **The simulated student almost never moves away** (1% to 3%). It copies or it repeats itself.
 - A likely reason for the real "away" moves is that everyone changes in the same direction at university, for example drinking more than at home, whatever their friends said beforehand. That is not tested here.
 
