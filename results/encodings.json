@@ -1,0 +1,63 @@
+{
+ "model": "claude-haiku-5-5",
+ "cells": {
+  "list, no memory": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.7619,
+   "switched_95": [
+    0.7363,
+    0.7866
+   ],
+   "kept": 0.1447,
+   "other": 0.0934,
+   "any_two_agree": 0.6129,
+   "friend_pairs_agree": 0.7081
+  },
+  "list, with memory": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.1868,
+   "switched_95": [
+    0.1639,
+    0.2097
+   ],
+   "kept": 0.7793,
+   "other": 0.0339,
+   "any_two_agree": 0.5127,
+   "friend_pairs_agree": 0.5843
+  },
+  "history, no memory": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.7683,
+   "switched_95": [
+    0.7427,
+    0.793
+   ],
+   "kept": 0.1484,
+   "other": 0.0833,
+   "any_two_agree": 0.646,
+   "friend_pairs_agree": 0.7234
+  },
+  "history, with memory": {
+   "cases_where_earlier_differed": 1092,
+   "switched": 0.3049,
+   "switched_95": [
+    0.2775,
+    0.3324
+   ],
+   "kept": 0.6612,
+   "other": 0.0339,
+   "any_two_agree": 0.5408,
+   "friend_pairs_agree": 0.6235
+  }
+ },
+ "real_students_one_semester": {
+  "cases": 514,
+  "switched": 0.1459,
+  "switched_95": [
+   0.1148,
+   0.177
+  ],
+  "kept": 0.5525,
+  "other": 0.3016
+ }
+}

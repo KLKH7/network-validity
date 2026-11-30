@@ -82,6 +82,22 @@ LABELS = {
 }
 
 
+# A second way to present friends: as people the student knows, not a list of answers.
+# Each friend is described with two facts the real student reported about them
+# (how close they are, how often they are in contact). The answers shown are the same
+# as in the list version. The text only describes the situation; it never says how
+# much a friend's view should count, because that is what the run measures.
+HISTORY = '''
+Friendships:
+During the first semester this person became friends with the students below and spends time with them. From everyday conversation, this person knows how each of them would answer this same question.
+{answers}
+'''
+CLOSE_WORDS = {'EspeciallyClose': 'An especially close friend', 'MerelyClose': 'A close friend',
+               'LessThanClose': 'A friend they are not very close to', 'Distant': 'A distant friend'}
+FREQ_WORDS = {'Daily': 'in contact daily', 'Weekly': 'in contact weekly', 'Monthly': 'in contact monthly',
+              'LessThanMonthly': 'in contact less than once a month'}
+
+
 EARLIER = '''
 Earlier answer:
 When first asked this same question, this person answered: {answer}
@@ -100,12 +116,32 @@ def roster(folder):
     return basic, np.unique(e.to_numpy()), ties
 
 
-def prompt(row, item, friend_answers=None, own=None, label='friends'):
+def tie_details(folder):
+    """(student, friend) -> a short description of the friend, in the student's own ratings.
+
+    If only the friend named the student, the friend's ratings are used instead.
+    """
+    net = pd.read_csv(folder + '/NetWorkSurvey.csv', low_memory=False)
+    rows = net[(net.wave == 'Wave2') & (net.friend == True) & (net.egoid != net.alterid)]
+    details = {}
+    for ego, alter, close, freq in rows[['egoid', 'alterid', 'close', 'freq']].itertuples(index=False):
+        words = CLOSE_WORDS.get(close, 'A friend')
+        if freq in FREQ_WORDS:
+            words += ', ' + FREQ_WORDS[freq]
+        details[(int(ego), int(alter))] = words          # the student's own rating wins
+        details.setdefault((int(alter), int(ego)), words)
+    return details
+
+
+def prompt(row, item, friend_answers=None, own=None, label='friends', described=None):
+    """`described`, when given, holds one description per friend and switches to the history wording."""
     lines = ['- University cohort: Entered the University of Notre Dame in fall 2015']
     lines += [f'- {label}: {row[col]}' for col, label in PROFILE if pd.notna(row[col])]
     question, options = ITEMS[item]
     friends = ''
-    if friend_answers:
+    if friend_answers and described:
+        friends = HISTORY.format(answers='\n'.join(f'- {d}: {a}' for d, a in zip(described, friend_answers)))
+    elif friend_answers:
         heading, sentence, person = LABELS[label]
         friends = FRIENDS.format(heading=heading, sentence=sentence,
                                  answers='\n'.join(f'- {person} {i}: {a}' for i, a in enumerate(friend_answers, 1)))
@@ -149,10 +185,17 @@ def main():
     a.add_argument('--label', choices=sorted(LABELS), default='friends',
                    help='how the people whose answers are shown are described. The answers shown stay the same; '
                         'only the wording changes. Needs --friends-from.')
+    a.add_argument('--encoding', choices=['list', 'history'], default='list',
+                   help='list: friends are a labelled list of answers (every earlier run). '
+                        'history: friends are described as people the student knows, with real closeness and contact. '
+                        'Can be combined with --control anchor. Needs --friends-from.')
     a.add_argument('--seed', type=int, default=20261122)
     a.add_argument('--friends-from', help='answers file from the previous round; each student is shown what their friends answered in it')
     args = a.parse_args()
+    if args.encoding == 'history' and (args.control in ('strangers', 'dose') or args.label != 'friends'):
+        a.error('--encoding history describes real friends, so it cannot be used with strangers, dose or another label')
     basic, students, ties = roster(args.folder)
+    details = tie_details(args.folder) if args.encoding == 'history' else {}
     everyone = [int(s) for s in students]
     item_number = {item: i for i, item in enumerate(ITEMS)}
     previous = {}
@@ -175,7 +218,9 @@ def main():
 
     def run(job):
         student, item = job
-        shown = [previous[(f, item)] for f in sorted(ties.get(student, [])) if (f, item) in previous] if previous else None
+        named = [f for f in sorted(ties.get(student, [])) if (f, item) in previous]
+        shown = [previous[(f, item)] for f in named] if previous else None
+        described = [details.get((student, f), 'A friend') for f in named] if details else None
         own, extra = None, {}
         rng = np.random.default_rng([args.seed, student, item_number[item]])
         if args.control == 'strangers' and shown:
@@ -194,9 +239,9 @@ def main():
         elif args.control == 'anchor':
             own = previous.get((student, item))
             extra = {'earlier': own}
-        text = prompt(basic.loc[student], item, shown, own, args.label)
+        text = prompt(basic.loc[student], item, shown, own, args.label, described)
         record = {'egoid': student, 'item': item, 'answer': None, 'raw': None, 'model': None,
-                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, 'label': args.label, **extra}
+                  'friends_shown': len(shown) if shown else 0, 'shown': shown, 'control': args.control, 'label': args.label, 'encoding': args.encoding, **extra}
         for _ in range(2):
             try:
                 record['raw'], record['model'] = ask(text, args.model, workdir)

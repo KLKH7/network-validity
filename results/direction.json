@@ -1,0 +1,183 @@
+{
+ "questions_real_and_simulated": [
+  "usebeer_2",
+  "usewine_2",
+  "marijuana_2"
+ ],
+ "real": {
+  "toward friends": {
+   "cases": 363,
+   "switched": 0.168,
+   "toward": 0.0771,
+   "kept": 0.4848,
+   "away": 0.2287,
+   "sideways": 0.0413,
+   "average_share_of_gap_closed": -0.0455,
+   "when_two_or_more_steps_apart": {
+    "cases": 135,
+    "switched": 0.1037,
+    "toward": 0.2074,
+    "kept": 0.5037,
+    "away": 0.1852,
+    "sideways": 0.0
+   }
+  },
+  "toward random non-friends": {
+   "cases": 426,
+   "switched": 0.1056,
+   "toward": 0.0657,
+   "kept": 0.5141,
+   "away": 0.2746,
+   "sideways": 0.0399,
+   "average_share_of_gap_closed": -0.18,
+   "when_two_or_more_steps_apart": {
+    "cases": 174,
+    "switched": 0.046,
+    "toward": 0.1609,
+    "kept": 0.6092,
+    "away": 0.1839,
+    "sideways": 0.0
+   }
+  }
+ },
+ "simulated_same_questions": {
+  "list, no memory": {
+   "cases": 663,
+   "switched": 0.7692,
+   "toward": 0.0814,
+   "kept": 0.1131,
+   "away": 0.0256,
+   "sideways": 0.0106,
+   "average_share_of_gap_closed": 0.7739,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.7039,
+    "toward": 0.1776,
+    "kept": 0.0987,
+    "away": 0.0197,
+    "sideways": 0.0
+   }
+  },
+  "list, with memory": {
+   "cases": 663,
+   "switched": 0.1946,
+   "toward": 0.0362,
+   "kept": 0.7587,
+   "away": 0.009,
+   "sideways": 0.0015,
+   "average_share_of_gap_closed": 0.2019,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.2138,
+    "toward": 0.0789,
+    "kept": 0.7007,
+    "away": 0.0066,
+    "sideways": 0.0
+   }
+  },
+  "history, no memory": {
+   "cases": 662,
+   "switched": 0.7764,
+   "toward": 0.0529,
+   "kept": 0.1299,
+   "away": 0.0287,
+   "sideways": 0.0121,
+   "average_share_of_gap_closed": 0.764,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.7434,
+    "toward": 0.1151,
+    "kept": 0.1151,
+    "away": 0.0263,
+    "sideways": 0.0
+   }
+  },
+  "history, with memory": {
+   "cases": 663,
+   "switched": 0.2896,
+   "toward": 0.0392,
+   "kept": 0.6621,
+   "away": 0.009,
+   "sideways": 0.0,
+   "average_share_of_gap_closed": 0.2964,
+   "when_two_or_more_steps_apart": {
+    "cases": 304,
+    "switched": 0.2961,
+    "toward": 0.0855,
+    "kept": 0.6118,
+    "away": 0.0066,
+    "sideways": 0.0
+   }
+  }
+ },
+ "simulated_all_ordered_questions": {
+  "list, no memory": {
+   "cases": 836,
+   "switched": 0.7596,
+   "toward": 0.0682,
+   "kept": 0.1435,
+   "away": 0.0203,
+   "sideways": 0.0084,
+   "average_share_of_gap_closed": 0.7649,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.7029,
+    "toward": 0.1821,
+    "kept": 0.0958,
+    "away": 0.0192,
+    "sideways": 0.0
+   }
+  },
+  "list, with memory": {
+   "cases": 836,
+   "switched": 0.2105,
+   "toward": 0.0287,
+   "kept": 0.7524,
+   "away": 0.0072,
+   "sideways": 0.0012,
+   "average_share_of_gap_closed": 0.2163,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.2141,
+    "toward": 0.0767,
+    "kept": 0.7029,
+    "away": 0.0064,
+    "sideways": 0.0
+   }
+  },
+  "history, no memory": {
+   "cases": 835,
+   "switched": 0.7844,
+   "toward": 0.0467,
+   "kept": 0.1365,
+   "away": 0.0228,
+   "sideways": 0.0096,
+   "average_share_of_gap_closed": 0.7769,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.738,
+    "toward": 0.1246,
+    "kept": 0.1118,
+    "away": 0.0256,
+    "sideways": 0.0
+   }
+  },
+  "history, with memory": {
+   "cases": 836,
+   "switched": 0.3433,
+   "toward": 0.0323,
+   "kept": 0.6172,
+   "away": 0.0072,
+   "sideways": 0.0,
+   "average_share_of_gap_closed": 0.3493,
+   "when_two_or_more_steps_apart": {
+    "cases": 313,
+    "switched": 0.3035,
+    "toward": 0.0863,
+    "kept": 0.6038,
+    "away": 0.0064,
+    "sideways": 0.0
+   }
+  }
+ }
+}

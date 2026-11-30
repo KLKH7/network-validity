@@ -1,0 +1,50 @@
+{
+ "questions": [
+  "Drank beer",
+  "Drank wine or liquor",
+  "Political party",
+  "Legalising marijuana"
+ ],
+ "groups": {
+  "friends": {
+   "cases": 514,
+   "switched": 0.1459,
+   "switched_95": [
+    0.1148,
+    0.177
+   ],
+   "kept": 0.5525,
+   "other": 0.3016
+  },
+  "especially_close_friends": {
+   "cases": 406,
+   "switched": 0.165,
+   "switched_95": [
+    0.1305,
+    0.2069
+   ],
+   "kept": 0.5419,
+   "other": 0.2931
+  },
+  "other_friends": {
+   "cases": 408,
+   "switched": 0.1275,
+   "switched_95": [
+    0.0956,
+    0.1618
+   ],
+   "kept": 0.5319,
+   "other": 0.3407
+  },
+  "random_non_friends": {
+   "cases": 598,
+   "switched": 0.112,
+   "switched_95": [
+    0.0886,
+    0.1371
+   ],
+   "kept": 0.5468,
+   "other": 0.3411
+  }
+ }
+}

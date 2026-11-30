@@ -127,6 +127,61 @@ What the label control shows:
 
 Three cautions. The survey never asked who students dislike, so that row has no real counterpart. This is one model and one pass per label. And the friends row repeats the first network-aware round from a fresh set of one-at-a-time answers and gives 76% against 78% before, so gaps of about 2 points are within run-to-run variation.
 
+### How much do real students move toward their friends?
+
+Nobody showed real students their friends' answers, so there is no exact human counterpart to "switched". The nearest thing the survey allows: take each student's answer the summer before university and the most common answer, at that time, among the students they later named as friends. Where the two differed, look at the student's answer one semester later. Four questions were asked both times (same-sex marriage was not).
+
+| Whose most common answer | Cases | Moved to it | 95% range | Kept their own | Gave a third answer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Friends | 514 | 15% | 11 to 18 | 55% | 30% |
+| Especially close friends only | 406 | 17% | 13 to 21 | 54% | 29% |
+| Other friends only | 408 | 13% | 10 to 16 | 53% | 34% |
+| Random non-friends, as many as the student has friends | 598 | 11% | 9 to 14 | 55% | 34% |
+
+Students drift toward popular answers with or without friends, so only the gap between the first and last rows, about 3 points, can be put down to friendship, and those two ranges overlap. The non-friends row moves by about 2 points from one random draw to another.
+
+### Memory and shared history: a two-by-two
+
+Two ways to make the simulated student less of a copier, tested separately and together. Every cell shows the same friends' answers and starts from the same one-at-a-time run.
+
+- **Memory.** The prompt also states the student's own earlier answer to the question.
+- **Shared history.** Friends are not a labelled list. They are described as people the student got to know over the semester, each with the closeness and contact the real student reported ("An especially close friend, in contact daily: ..."). The text describes the situation only; it never says how much a friend's view should count.
+
+Among the 1,092 cases where the student's earlier answer differed from the most common answer shown:
+
+| Friends presented as | Memory | Switched | 95% range | Kept their own | Gave a third answer |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A list | no | 76% | 74 to 79 | 14% | 9% |
+| Shared history | no | 77% | 74 to 79 | 15% | 8% |
+| A list | yes | 19% | 16 to 21 | 78% | 3% |
+| Shared history | yes | 31% | 28 to 33 | 66% | 3% |
+| *Real students, one semester* | | *15%* | *11 to 18* | *55%* | *30%* |
+
+- **Memory is the large effect.** It takes switching from 76% to 19%. The list-with-memory cell repeats the earlier "own earlier answer" control from a fresh set of starting answers and gives the same 19%.
+- **Shared history does nothing by itself**, and **raises switching from 19% to 31% once memory is present.** Describing friends as close and seen daily gives their answers more weight, but only when the student has an answer of their own to weigh them against.
+- **No cell produces the third column.** About 30% of real students change to an answer that is neither their own nor their friends'. The simulated student does this 3% of the time once it has a memory.
+
+The real row covers four questions over a semester and the simulated rows cover five questions in one step, so the comparison is of pattern, not of size.
+
+### Which way did they move?
+
+Three questions were asked both times and have ordered options (beer, wine or liquor, marijuana), so each answer has a position on a scale and each change has a direction relative to the friends' most common answer.
+
+| | Cases | Landed on it | Partway toward | Kept | Moved away | Same distance, other side |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Real students, friends | 363 | 17% | 8% | 49% | 23% | 4% |
+| Real students, random non-friends | 426 | 11% | 7% | 51% | 28% | 4% |
+| Simulated, list, no memory | 663 | 77% | 8% | 11% | 3% | 1% |
+| Simulated, shared history, no memory | 662 | 78% | 5% | 13% | 3% | 1% |
+| Simulated, list with memory | 663 | 20% | 4% | 76% | 1% | 0% |
+| Simulated, shared history with memory | 663 | 29% | 4% | 66% | 1% | 0% |
+
+- **Real students who change mostly do not move toward their friends.** 23% move away against 8% partway toward. Friendship shows as a modest tilt: compared with non-friends, more land on or move toward the answer (25% against 17%) and fewer move away (23% against 28%).
+- **The simulated student almost never moves away** (1% to 3%). It copies or it repeats itself.
+- A likely reason for the real "away" moves is that everyone changes in the same direction at university, for example drinking more than at home, whatever their friends said beforehand. That is not tested here.
+
+A partial move needs the friends' answer to be at least two steps away. In those 135 real cases, 21% moved partway toward and 10% landed on it. No intervals are computed for the direction figures yet.
+
 ## How it works
 
 1. **Friend pairs.** Take every friend a student named in the wave 2 network survey, keep pairs where both students took part, and treat ties as undirected.
@@ -165,6 +220,15 @@ python analysis/score_controls.py DATA_FOLDER ANSWERS_FOLDER results/controls.js
 python analysis/simulate_claude.py DATA_FOLDER answers_label-close.jsonl --friends-from answers.jsonl --label close
 python analysis/score_labels.py DATA_FOLDER ANSWERS_FOLDER results/labels.json
 
+# how often real students moved to their friends' most common answer (no model needed)
+python analysis/real_switching.py DATA_FOLDER results/real_switching.json
+
+# memory and shared history: the two cells not already run above, then score all four
+python analysis/simulate_claude.py DATA_FOLDER answers_enc-history.jsonl --friends-from answers.jsonl --encoding history
+python analysis/simulate_claude.py DATA_FOLDER answers_enc-history-anchor.jsonl --friends-from answers.jsonl --encoding history --control anchor
+python analysis/score_encodings.py DATA_FOLDER ANSWERS_FOLDER results/encodings.json
+python analysis/direction_of_change.py DATA_FOLDER ANSWERS_FOLDER results/direction.json
+
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev
 
@@ -184,7 +248,8 @@ python analysis/make_figure.py
 - One university. The before-and-after comparison rests on a few hundred pairs.
 - Two small models and a three-fact profile. The controls use one model.
 - Simulated students were shown the exact answers to the exact question, just before answering. Real students were shown nothing, so no figure here says simulated influence is stronger or weaker than real influence.
-- `score_controls.py` and `score_labels.py` expect the file names used in this project (`answers_claude-haiku-5-5...`, with `_label-NAME` for the label runs); rename yours or edit `STEM` and `FILES`.
+- The real switching figures use answers friends gave before the students met, over one semester. The simulated figures use answers shown in the prompt, in one step. They are the nearest available pair, not the same measurement.
+- `score_controls.py`, `score_labels.py`, `score_encodings.py` and `direction_of_change.py` expect the file names used in this project (`answers_claude-haiku-5-5...`, with `_label-NAME` for the label runs); rename yours or edit `STEM` and `FILES`.
 - Friend ties are self-reported and only counted when both students are in the study.
 
 ## What is and is not in this repository
