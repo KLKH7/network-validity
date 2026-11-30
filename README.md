@@ -248,7 +248,20 @@ The middle four rows are from the 316 cases where a student's previous answer di
 - **The untrained column is noise.** That model is weak: 43 of its answers were not valid options, and its third answers are closer to random choice than to behaviour.
 - **It matches the crowd, not the individual.** It gives the student's exact answer 52% of the time. Repeating each student's previous answer scores 66%. A model that samples realistic variety will lose to the safest guess on this measure, but it means nothing here shows the model knows which students change.
 - **It did not learn the trend.** Real students' drinking rises steadily across survey rounds. The trained model's does not.
-- **Whether it uses the friends' answers is not tested.** Its switching rate matches the real one, but no run replaces friends with non-friends.
+- **It uses the friends' answers, by a small amount.** See the control below.
+
+**Control: does the trained model read the friends line?** The 316 test cases are each run three ways, five sampled answers each. In all three the measure is the same: how often the model gives the most common answer among the student's real friends.
+
+| What the model is shown | Gave the real friends' most common answer | 95% range |
+| --- | ---: | ---: |
+| The real friends' previous answers | 16% | 14 to 18 |
+| The previous answers of as many random non-friends | 13% | 11 to 14 |
+| No friends line | 11% | 10 to 13 |
+| *Real students* | *16%* | |
+
+Showing the real friends adds about 4 points over non-friends and 5 over nothing. Most of the 16% is there with nothing shown, because the friends' common answer tends to be a popular one. The gap is about the size measured on real students earlier (15% toward friends against 11% toward random non-friends). Shown non-friends, the trained model gives their most common answer 12% of the time, so it does not copy whatever list it is given, as the prompted model did.
+
+The ranges treat the five answers per case as independent, which they are not, so they are too narrow and the first two rows may overlap.
 
 One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
 
@@ -313,6 +326,7 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data MINI_FOL
     --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path MINI_FOLDER/adapters --seed 20261130
 python analysis/mini_eval.py MINI_FOLDER results/mini_untrained.json --model Qwen/Qwen2.5-0.5B-Instruct
 python analysis/mini_eval.py MINI_FOLDER results/mini_trained.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
+python analysis/mini_control.py DATA_FOLDER MINI_FOLDER results/mini_control.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter MINI_FOLDER/adapters
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

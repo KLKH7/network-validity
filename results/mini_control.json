@@ -1,0 +1,35 @@
+{
+ "model_name": "Qwen2.5-0.5B-Instruct",
+ "trained_on_real_students": true,
+ "cases": 316,
+ "answers_per_case_and_version": 5,
+ "versions": {
+  "friends": {
+   "gave_real_friends_common_answer": 0.1601,
+   "gave_real_friends_common_answer_95": [
+    0.1424,
+    0.1785
+   ],
+   "kept_own_previous_answer": 0.6278,
+   "gave_common_answer_of_the_list_shown": 0.1601
+  },
+  "non-friends": {
+   "gave_real_friends_common_answer": 0.1253,
+   "gave_real_friends_common_answer_95": [
+    0.1108,
+    0.1405
+   ],
+   "kept_own_previous_answer": 0.6443,
+   "gave_common_answer_of_the_list_shown": 0.1236
+  },
+  "nothing": {
+   "gave_real_friends_common_answer": 0.1133,
+   "gave_real_friends_common_answer_95": [
+    0.0975,
+    0.1291
+   ],
+   "kept_own_previous_answer": 0.6671
+  }
+ },
+ "real_students_gave_friends_common_answer": 0.1582
+}
