@@ -320,9 +320,35 @@ And on the three original questions (beer, wine or liquor, party) it got worse:
 - Nothing moves on the trained questions. On two unseen questions a valid option is given more often, still under a third of the time.
 - A likely reason, untested: the prompt already holds the student's own last answer, which says more about their drinking than eight arrival-day facts do.
 
+**Does a bigger starting model help?** Yes on unseen questions, and training then undoes part of it. The same family of model at three times the size (Qwen2.5-1.5B-Instruct, 1.5 billion weights) was tested as downloaded, then trained on the same three questions and tested again:
+
+| Unseen question | What happened | Small, trained | Bigger, as downloaded | Bigger, trained | Real students |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tobacco | Answer differs from their last one | 36% | 14% | 27% | 12% |
+| | Said "Not at all" | 58% | 83% | 68% | 88% |
+| Caffeine | Answer differs from their last one | 48% | 25% | 42% | 42% |
+| | Said "Three times a week or more" | 16% | 29% | 23% | 40% |
+| General health (new scale) | Gave a valid option | 60 of 449 | 449 of 449 | 388 of 449 | all |
+| Legalising marijuana | Gave a valid option | 2 of 68 | 68 of 68 | 47 of 68 | all |
+
+On the three trained questions:
+
+| | Small, trained | Bigger, as downloaded | Bigger, trained | Real students |
+| --- | ---: | ---: | ---: | ---: |
+| Said exactly what the student said | 52% | 53% | 56% | repeating the last answer scores 66% |
+| Answer differs from their last one | 35% | 27% | 33% | 34% |
+| Switched to friends' common answer, when it differed | 15% | 30% | 16% | 16% |
+| Drinking, first to last survey round (0 to 1) | 0.47 to 0.45 | 0.26 to 0.45 | 0.31 to 0.48 | 0.35 to 0.52 |
+
+- The bigger model arrives knowing things the small one never learned: few students use tobacco and those who do not rarely start, and what a health scale looks like.
+- Training on three questions fixes how often answers change on those questions and on caffeine, which behaves like them. It also pulls tobacco halfway to the beer rate and breaks the answer format on the two questions with other scales. Narrow training overwrote part of what the model knew.
+- The trained bigger model follows the rise in drinking over the years, which the small one did not.
+- No model here says which students change: exact match stays below repeating the last answer in every run.
+- Training at 16 examples a step ran out of memory, so each update adds the gradients of two steps of 8. The number of updates and the examples per update match the small model; which examples share an update does not.
+
 The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
 
-One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
+One training run per model, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
 
 ## How it works
 
@@ -401,6 +427,14 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data RICH_FOL
     --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path RICH_FOLDER/adapters --seed 20261130
 python analysis/mini_eval.py RICH_FOLDER results/mini_rich.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter RICH_FOLDER/adapters
 python analysis/mini_transfer.py DATA_FOLDER RICH_FOLDER results/mini_transfer_rich.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter RICH_FOLDER/adapters --rich
+
+# a model three times the size, as downloaded and then trained on the same three questions
+python analysis/mini_eval.py MINI_FOLDER results/mini_big_untrained.json --model Qwen/Qwen2.5-1.5B-Instruct
+python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big_untrained.json --model Qwen/Qwen2.5-1.5B-Instruct
+python -m mlx_lm lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data MINI_FOLDER --mask-prompt --num-layers -1 \
+    --batch-size 8 --grad-accumulation-steps 2 --iters 1600 --learning-rate 1e-4 --adapter-path BIG_ADAPTERS --seed 20261130
+python analysis/mini_eval.py MINI_FOLDER results/mini_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
+python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev
