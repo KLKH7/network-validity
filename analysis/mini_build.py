@@ -53,9 +53,11 @@ def friends_by_survey(net, known):
     return out
 
 
-def prompt(row, question, options, survey, own, friend_answers):
+def prompt(row, question, options, survey, own, friend_answers, extra=()):
+    """`extra` is a list of further 'label: value' lines about the student (see mini_rich_build.py)."""
     lines = ['You are answering a survey as one specific university student.', '']
     lines += [f'{label}: {row[col]}' for col, label in PROFILE if pd.notna(row[col])]
+    lines += list(extra)
     lines += [f'Survey round: {survey} of 8', '', f'Question: {question}', 'Options:']
     lines += [f'- {o}' for o in options]
     lines += ['', f'In the previous survey this student answered: {own}']

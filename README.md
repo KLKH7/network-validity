@@ -306,6 +306,20 @@ And on the three original questions (beer, wine or liquor, party) it got worse:
 - Two more reasons are likely but untested: each question got few examples and was seen about once, and the model is very small.
 - More questions is not the same as more variety. All 79 come from one survey of one university, and 63 of them share two answer scales.
 
+**Does telling the model more about each student help?** No. The first model knew three facts about a student. A third model was given eleven: the same three plus religion, parents' income, parents' education and the five personality scores (each as low, medium or high), all recorded on arrival. The questions, the students in each group, the examples and the settings are identical, so only the profile differs:
+
+| | 3 facts | 11 facts | Real students |
+| --- | ---: | ---: | ---: |
+| Said exactly what the student said | 52% | 52% | repeating the last answer scores 66% |
+| Answer differs from their last one | 35% | 34% | 34% |
+| Gave a third answer, when friends differed | 21% | 19% | 28% |
+| Tobacco (unseen): answer differs from their last one | 36% | 39% | 12% |
+| General health (unseen): gave a valid option | 60 of 449 | 147 of 449 | all |
+| Legalising marijuana (unseen): gave a valid option | 2 of 68 | 20 of 68 | all |
+
+- Nothing moves on the trained questions. On two unseen questions a valid option is given more often, still under a third of the time.
+- A likely reason, untested: the prompt already holds the student's own last answer, which says more about their drinking than eight arrival-day facts do.
+
 The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
 
 One small model, one training run, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
@@ -380,6 +394,13 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data WIDE_FOL
     --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path WIDE_FOLDER/adapters --seed 20261130
 python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_wide.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter WIDE_FOLDER/adapters
 python analysis/mini_eval.py MINI_FOLDER results/mini_wide.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter WIDE_FOLDER/adapters
+
+# the same small model told eleven facts about each student instead of three
+python analysis/mini_rich_build.py DATA_FOLDER RICH_FOLDER
+python -m mlx_lm lora --model Qwen/Qwen2.5-0.5B-Instruct --train --data RICH_FOLDER --mask-prompt --num-layers -1 \
+    --batch-size 16 --iters 800 --learning-rate 1e-4 --adapter-path RICH_FOLDER/adapters --seed 20261130
+python analysis/mini_eval.py RICH_FOLDER results/mini_rich.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter RICH_FOLDER/adapters
+python analysis/mini_transfer.py DATA_FOLDER RICH_FOLDER results/mini_transfer_rich.json --model Qwen/Qwen2.5-0.5B-Instruct --adapter RICH_FOLDER/adapters --rich
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

@@ -40,7 +40,7 @@ UNSEEN = {
 }
 
 
-def build(basic, friends, students):
+def build(basic, friends, students, describe=None):
     records = []
     for name, (stem, question, options, surveys) in UNSEEN.items():
         for now in list(surveys)[1:]:
@@ -51,7 +51,8 @@ def build(basic, friends, students):
                 named = sorted(friends.get(now, {}).get(s, ()))
                 shown = [before[f] for f in named if before.get(f) in options]
                 records.append({'question': name, 'survey': now, 'own': before[s], 'shown': shown, 'answer': after[s],
-                                'text': prompt(basic.loc[s], question, options, now, before[s], shown)})
+                                'text': prompt(basic.loc[s], question, options, now, before[s], shown,
+                                               extra=describe(basic.loc[s]) if describe else ())})
     return records
 
 
@@ -80,13 +81,18 @@ def main():
     a.add_argument('--model', required=True)
     a.add_argument('--adapter')
     a.add_argument('--batch', type=int, default=32)
+    a.add_argument('--rich', action='store_true', help='use the fuller student profile of mini_rich_build.py')
     args = a.parse_args()
     import mlx.core as mx
     mx.random.seed(SEED)
     basic = pd.read_csv(args.data + '/BasicSurvey.csv', low_memory=False).set_index('egoid')
     friends = friends_by_survey(pd.read_csv(args.data + '/NetWorkSurvey.csv', low_memory=False), basic.index)
     held_out = sorted({json.loads(line)['student'] for line in (Path(args.folder) / 'test_details.jsonl').read_text().splitlines()})
-    records = build(basic, friends, held_out)
+    describe = None
+    if args.rich:
+        from mini_rich_build import describer
+        describe = describer(basic)
+    records = build(basic, friends, held_out, describe)
     model, tokenizer = load(args.model, adapter_path=args.adapter)
     sampler = make_sampler(temp=1.0, top_p=0.95)
     answers = []
