@@ -346,6 +346,28 @@ On the three trained questions:
 - No model here says which students change: exact match stays below repeating the last answer in every run.
 - Training at 16 examples a step ran out of memory, so each update adds the gradients of two steps of 8. The number of updates and the examples per update match the small model; which examples share an update does not.
 
+**Can the damage be dialled back by training less?** Not without giving up the gain. Training saves a correction that is added to the model's weights at a set strength, so two things can be tried with no retraining: use the correction at part strength (a blend of the original and trained model), or use the correction as it was at an earlier step. Bigger model, same tests:
+
+| Blend strength | Trained questions: answer differs | Said exactly what the student said | Tobacco: answer differs | General health: valid option |
+| --- | ---: | ---: | ---: | ---: |
+| 0 (as downloaded) | 27% | 53% | 14% | 449 of 449 |
+| 0.25 | 26% | 57% | 14% | 449 of 449 |
+| 0.5 | 30% | 57% | 27% | 448 of 449 |
+| 0.75 | 32% | 55% | 25% | 430 of 449 |
+| 1 (fully trained) | 33% | 56% | 27% | 388 of 449 |
+| Real students | 34% | repeating scores 66% | 12% | all |
+
+| Stopped at step (of 1,600) | Trained questions: answer differs | Tobacco: answer differs | General health: valid option |
+| --- | ---: | ---: | ---: |
+| 100 | 32% | 22% | 395 of 449 |
+| 200 | 34% | 17% | 393 of 449 |
+| 400 | 40% | 44% | 376 of 449 |
+| 1,600 | 33% | 27% | 388 of 449 |
+
+- In the blend the two change rates rise together: tobacco has jumped by the strength at which the trained questions start to improve. The gain and the damage come from the same change to the model.
+- Quarter strength has one gain at no cost: switching to friends' common answer falls from 30% to 20% (real 16%) with nothing forgotten.
+- Stopping early is not a dependable dial. Step 200 is the best row and step 400 the worst, 200 steps apart. Picking step 200 from this table would be choosing on the test students, so it is not claimed as a result.
+
 The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
 
 One training run per model, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
@@ -435,6 +457,10 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data MINI_FOL
     --batch-size 8 --grad-accumulation-steps 2 --iters 1600 --learning-rate 1e-4 --adapter-path BIG_ADAPTERS --seed 20261130
 python analysis/mini_eval.py MINI_FOLDER results/mini_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
 python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
+
+# weaker versions of that trained adapter: part strength, or an earlier step (then test with --adapter as above)
+python analysis/mini_blend.py BIG_ADAPTERS BLEND_FOLDER --strength 0.5
+python analysis/mini_blend.py BIG_ADAPTERS EARLY_FOLDER --step 200
 
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev

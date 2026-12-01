@@ -1,0 +1,155 @@
+{
+ "model_name": "Qwen2.5-1.5B-Instruct",
+ "trained_on_real_students": true,
+ "held_out_students": 115,
+ "questions": {
+  "caffeine": {
+   "examples": 452,
+   "unparsed": 0,
+   "matches_the_real_answer": 0.4646,
+   "baseline_repeat_previous_answer": 0.5774,
+   "model": {
+    "answers": 452,
+    "changed": 0.3164,
+    "cases_where_own_differed_from_friends": 117,
+    "switched": 0.1282,
+    "kept": 0.6752,
+    "third": 0.1966,
+    "any_two_agree": 0.2292,
+    "share_giving_each_option": {
+     "Three times a week or more": 0.279,
+     "1-2 times a week": 0.288,
+     "1-2 times a month": 0.159,
+     "Less than 1-2 times a month": 0.093,
+     "Not at all": 0.181
+    }
+   },
+   "real_students": {
+    "answers": 452,
+    "changed": 0.4226,
+    "cases_where_own_differed_from_friends": 117,
+    "switched": 0.1197,
+    "kept": 0.5043,
+    "third": 0.3761,
+    "any_two_agree": 0.2522,
+    "share_giving_each_option": {
+     "Three times a week or more": 0.403,
+     "1-2 times a week": 0.199,
+     "1-2 times a month": 0.115,
+     "Less than 1-2 times a month": 0.097,
+     "Not at all": 0.186
+    }
+   }
+  },
+  "tobacco": {
+   "examples": 452,
+   "unparsed": 0,
+   "matches_the_real_answer": 0.7212,
+   "baseline_repeat_previous_answer": 0.8783,
+   "model": {
+    "answers": 452,
+    "changed": 0.25,
+    "cases_where_own_differed_from_friends": 37,
+    "switched": 0.2162,
+    "kept": 0.5135,
+    "third": 0.2703,
+    "any_two_agree": 0.5164,
+    "share_giving_each_option": {
+     "Three times a week or more": 0.015,
+     "1-2 times a week": 0.062,
+     "1-2 times a month": 0.086,
+     "Less than 1-2 times a month": 0.128,
+     "Not at all": 0.708
+    }
+   },
+   "real_students": {
+    "answers": 452,
+    "changed": 0.1217,
+    "cases_where_own_differed_from_friends": 37,
+    "switched": 0.2973,
+    "kept": 0.4324,
+    "third": 0.2703,
+    "any_two_agree": 0.7818,
+    "share_giving_each_option": {
+     "Three times a week or more": 0.018,
+     "1-2 times a week": 0.013,
+     "1-2 times a month": 0.035,
+     "Less than 1-2 times a month": 0.049,
+     "Not at all": 0.885
+    }
+   }
+  },
+  "marijuana": {
+   "examples": 68,
+   "unparsed": 11,
+   "matches_the_real_answer": 0.4118,
+   "baseline_repeat_previous_answer": 0.5588,
+   "model": {
+    "answers": 57,
+    "changed": 0.386,
+    "cases_where_own_differed_from_friends": 7,
+    "switched": 0.0,
+    "kept": 0.7143,
+    "third": 0.2857,
+    "any_two_agree": 0.2569,
+    "share_giving_each_option": {
+     "Strongly favor": 0.333,
+     "Favor": 0.14,
+     "Oppose": 0.281,
+     "Strongly oppose": 0.246
+    }
+   },
+   "real_students": {
+    "answers": 68,
+    "changed": 0.4412,
+    "cases_where_own_differed_from_friends": 10,
+    "switched": 0.3,
+    "kept": 0.4,
+    "third": 0.3,
+    "any_two_agree": 0.2594,
+    "share_giving_each_option": {
+     "Strongly favor": 0.191,
+     "Favor": 0.353,
+     "Oppose": 0.279,
+     "Strongly oppose": 0.176
+    }
+   }
+  },
+  "health": {
+   "examples": 449,
+   "unparsed": 19,
+   "matches_the_real_answer": 0.5612,
+   "baseline_repeat_previous_answer": 0.6147,
+   "model": {
+    "answers": 430,
+    "changed": 0.0907,
+    "cases_where_own_differed_from_friends": 90,
+    "switched": 0.1,
+    "kept": 0.8444,
+    "third": 0.0556,
+    "any_two_agree": 0.4883,
+    "share_giving_each_option": {
+     "Excellent": 0.216,
+     "Good": 0.66,
+     "Fair": 0.084,
+     "Poor": 0.04
+    }
+   },
+   "real_students": {
+    "answers": 449,
+    "changed": 0.3853,
+    "cases_where_own_differed_from_friends": 99,
+    "switched": 0.3737,
+    "kept": 0.5051,
+    "third": 0.1212,
+    "any_two_agree": 0.485,
+    "share_giving_each_option": {
+     "Excellent": 0.183,
+     "Good": 0.653,
+     "Fair": 0.151,
+     "Poor": 0.013
+    }
+   }
+  }
+ }
+}
