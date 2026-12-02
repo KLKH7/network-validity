@@ -368,6 +368,28 @@ On the three trained questions:
 - Quarter strength has one gain at no cost: switching to friends' common answer falls from 30% to 20% (real 16%) with nothing forgotten.
 - Stopping early is not a dependable dial. Step 200 is the best row and step 400 the worst, 200 steps apart. Picking step 200 from this table would be choosing on the test students, so it is not claimed as a result.
 
+**Does training the bigger model on more questions stop the forgetting?** In this run, yes. The bigger model was trained on the same 79-question set that made the small model worse, with the same settings as its three-question run:
+
+| Unseen question | What happened | Small, 79 questions | Bigger, as downloaded | Bigger, 3 questions | Bigger, 79 questions | Real students |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Tobacco | Answer differs from their last one | 55% | 14% | 27% | 12% | 12% |
+| | Said "Not at all" | 41% | 83% | 68% | 91% | 88% |
+| | Said exactly what the student said | 41% | 79% | 69% | 86% | repeating scores 88% |
+| Caffeine | Answer differs from their last one | 59% | 25% | 42% | 42% | 42% |
+| | Said "Three times a week or more" | 30% | 29% | 23% | 37% | 40% |
+| General health (new scale) | Gave a valid option | 230 of 449 | 449 of 449 | 388 of 449 | 443 of 449 | all |
+| | Said "Good", among valid answers | 11% | 80% | 74% | 63% | 65% |
+| | Answer differs from their last one | 68% | 19% | 12% | 14% | 39% |
+| Legalising marijuana | Gave a valid option | 0 of 68 | 68 of 68 | 47 of 68 | 66 of 68 | all |
+| | Said "Strongly oppose", among valid answers | | 0% | 21% | 65% | 18% |
+
+On the three original questions little is given up: 54% exact match against 56% for the three-question model, answers differing from the last one 31% against 33% (real 34%), switching to friends' common answer 17% against 16% (real 16%).
+
+- Tobacco and caffeine now change at the real rate, and the health answers have close to the real spread on a scale the model never trained on.
+- The two changes work only together. More questions made the small model worse; a bigger model lost part of its knowledge when trained on three questions; the bigger model trained on 79 kept it.
+- Not everything improved. The one opinion question, marijuana, is worse: valid answers, but two thirds of them "Strongly oppose" against 18% of students, on only 68 examples. Health answers still change far too rarely. Exact match is still below repeating the last answer on every question.
+- This is one run. Saved copies of the three-question model 200 steps apart differed by 27 points on tobacco, so this needs repeating with other seeds before it is relied on.
+
 The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
 
 One training run per model, one sampled answer per example, no intervals. The prompt differs from the earlier runs and includes the previous answer by design, so this is not a like-for-like comparison with them. The trained weights hold student-level information and are not in this repository.
@@ -457,6 +479,12 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data MINI_FOL
     --batch-size 8 --grad-accumulation-steps 2 --iters 1600 --learning-rate 1e-4 --adapter-path BIG_ADAPTERS --seed 20261130
 python analysis/mini_eval.py MINI_FOLDER results/mini_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
 python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_ADAPTERS
+
+# the bigger model trained on the 79-question set
+python -m mlx_lm lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data WIDE_FOLDER --mask-prompt --num-layers -1 \
+    --batch-size 8 --grad-accumulation-steps 2 --iters 1600 --learning-rate 1e-4 --adapter-path BIG_WIDE_ADAPTERS --seed 20261130
+python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big_wide.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_WIDE_ADAPTERS
+python analysis/mini_eval.py MINI_FOLDER results/mini_big_wide.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_WIDE_ADAPTERS
 
 # weaker versions of that trained adapter: part strength, or an earlier step (then test with --adapter as above)
 python analysis/mini_blend.py BIG_ADAPTERS BLEND_FOLDER --strength 0.5
