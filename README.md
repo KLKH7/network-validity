@@ -462,6 +462,9 @@ python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_b
 python analysis/mini_blend.py BIG_ADAPTERS BLEND_FOLDER --strength 0.5
 python analysis/mini_blend.py BIG_ADAPTERS EARLY_FOLDER --step 200
 
+# a local page that draws every training run's error curves, live while a model trains
+python analysis/training_dashboard.py        # then open http://localhost:8765
+
 # animated walkthrough of every step (needs Node)
 cd studio && npm install && npm run dev
 

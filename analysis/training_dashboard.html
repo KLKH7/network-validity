@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Training, live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif&family=Jersey+15&display=swap" rel="stylesheet">
+<style>
+  /* Styled after odyssey.systems: a near-black page, one electric blue, a light serif for the
+     big centred headlines, a pixel font for small labels, and black cards in a framed column.
+     The fonts are free stand-ins from Google Fonts, not the ones that site uses. */
+  :root { --page:#090909; --ink:#e8efea; --soft:rgba(232,239,234,0.6); --faint:rgba(232,239,234,0.4); --line:rgba(232,239,234,0.09);
+          --blue:#0054ff; --serif:'Instrument Serif', Georgia, serif; --sans:'Geist', system-ui, sans-serif; --pixel:'Jersey 15', monospace; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--page); color:var(--ink); font:400 16px/24px var(--sans); letter-spacing:-0.02em; -webkit-font-smoothing:antialiased; }
+  p { margin:0; }
+
+  nav { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; height:72px; padding:0 80px;
+        background:rgba(9,9,9,0.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  nav .brand { font:400 26px/1 var(--pixel); letter-spacing:0.04em; text-transform:uppercase; }
+  nav .links { display:flex; gap:28px; font-size:14px; }
+  nav .links a { color:rgba(232,239,234,0.5); text-decoration:none; transition:color .15s; }
+  nav .links a:hover { color:var(--ink); }
+  .button { display:flex; align-items:center; gap:14px; height:40px; padding:0 6px 0 12px; border-radius:2px; background:var(--blue);
+            font:400 20px/1 var(--pixel); color:var(--ink); white-space:nowrap; }
+  .button.idle { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--soft); }
+  .button .square { display:grid; place-items:center; width:28px; height:28px; border-radius:2px; background:var(--ink); }
+  .button .square i { width:8px; height:8px; border-radius:50%; background:var(--blue); animation:pulse 1.6s ease-in-out infinite; }
+  .button.idle .square { background:rgba(232,239,234,0.12); } .button.idle .square i { background:var(--faint); animation:none; }
+  @keyframes pulse { 50% { opacity:0.2; } }
+
+  /* the framed column: thin vertical lines down both sides, as on the site */
+  .frame { max-width:1180px; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line); }
+  section { padding:96px 80px; text-align:center; }
+  .eyebrow { display:flex; align-items:center; justify-content:center; gap:16px; font:400 20px/14px var(--pixel); color:var(--blue); }
+  .eyebrow::before, .eyebrow::after { content:''; width:110px; height:1px; }
+  .eyebrow::before { background:linear-gradient(90deg, transparent, var(--faint)); }
+  .eyebrow::after { background:linear-gradient(270deg, transparent, var(--faint)); }
+  h1, h2 { font-family:var(--serif); font-weight:400; margin:22px auto 0; }
+  h1 { font-size:clamp(44px, 6.4vw, 76px); line-height:1.04; letter-spacing:-0.03em; color:#fff; }
+  h2 { font-size:clamp(34px, 4.4vw, 50px); line-height:1.1; letter-spacing:-0.02em; }
+  .lede { max-width:560px; margin:18px auto 0; color:var(--soft); }
+
+  .band { height:28px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); display:grid; place-items:center; }
+  .band i { width:7px; height:7px; transform:rotate(45deg); border:1px solid var(--faint); }
+
+  .cards { display:grid; gap:8px; margin-top:48px; text-align:left; }
+  .cards.four { grid-template-columns:repeat(4, 1fr); } .cards.three { grid-template-columns:repeat(3, 1fr); }
+  .card { background:#000; border:1px solid var(--line); border-radius:8px; padding:20px; }
+  .card.live { border-color:rgba(0,84,255,0.55); }
+  .label { font:400 20px/14px var(--pixel); color:var(--faint); }
+  .card.live .label { color:var(--blue); }
+  .figure { font:400 44px/1 var(--serif); letter-spacing:-0.02em; margin-top:18px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .figure small { font:300 14px/1 var(--sans); letter-spacing:-0.02em; color:var(--soft); margin-left:8px; }
+  .note { font:300 14px/20px var(--sans); color:var(--soft); margin-top:10px; }
+
+  .progress { height:2px; margin-top:8px; background:var(--line); border-radius:2px; overflow:hidden; }
+  .progress div { height:100%; width:0; background:var(--blue); transition:width .8s; }
+
+  .panel { margin-top:48px; background:#000; border:1px solid var(--line); border-radius:8px; padding:24px 24px 16px; text-align:left; }
+  .key { display:flex; flex-wrap:wrap; gap:8px 22px; font:300 14px/20px var(--sans); color:var(--soft); }
+  .key span { display:flex; align-items:center; gap:8px; }
+  .key i { display:block; width:18px; height:0; border-top:2px solid; }
+  .key b { display:block; width:9px; height:9px; border-radius:50%; }
+  .chart { position:relative; height:320px; margin-top:18px; }
+
+  .track { position:relative; height:11px; margin-top:22px; }
+  .track .rule { position:absolute; left:0; right:0; top:5px; height:1px; background:var(--line); }
+  .track .gap { position:absolute; top:4px; height:3px; background:rgba(232,239,234,0.22); }
+  .track b { position:absolute; top:1px; width:9px; height:9px; border-radius:50%; transform:translateX(-50%); transition:left .8s; }
+  .scale { display:flex; justify-content:space-between; margin-top:8px; font:300 12px/14px var(--sans); color:var(--faint); }
+
+  footer { padding:28px 80px 64px; border-top:1px solid var(--line); font:300 14px/22px var(--sans); color:var(--faint); text-align:center; }
+  @media (max-width:900px) {
+    nav { padding:0 20px; } nav .links { display:none; } section { padding:64px 20px; } footer { padding:28px 20px 48px; }
+    .cards.four { grid-template-columns:repeat(2, 1fr); } .cards.three { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Network-validity</span>
+  <span class="links"><a href="#held-back">Held-back error</a><a href="#training">Training error</a><a href="#runs">All runs</a></span>
+  <span class="button idle" id="button"><span id="button-text">Reading logs</span><span class="square"><i></i></span></span>
+</nav>
+
+<div class="frame">
+  <section>
+    <p class="eyebrow" id="eyebrow">Small models trained on real students</p>
+    <h1 id="title">Training, live</h1>
+    <p class="lede" id="lede">Reading the training logs on this machine.</p>
+    <div class="cards four" id="stats"></div>
+    <div class="progress"><div id="fill"></div></div>
+  </section>
+
+  <div class="band"><i></i></div>
+
+  <section id="held-back">
+    <p class="eyebrow">What has it really learned?</p>
+    <h2>Error on students it never trained on</h2>
+    <p class="lede">Lower is better. These students are held back from training, so this line is the honest one.</p>
+    <div class="panel">
+      <div class="key" id="key"></div>
+      <div class="chart"><canvas id="valid" role="img" aria-label="Error on held-back students against examples seen, one line per training run"></canvas></div>
+    </div>
+  </section>
+
+  <div class="band"><i></i></div>
+
+  <section id="training">
+    <p class="eyebrow">Is it memorising?</p>
+    <h2>Error on the examples it trains on</h2>
+    <p class="lede">Smoothed over the last 800 examples. If this keeps falling while the chart above stays flat, the model is memorising.</p>
+    <div class="panel">
+      <div class="chart"><canvas id="train" role="img" aria-label="Smoothed error on training examples against examples seen, one line per training run"></canvas></div>
+    </div>
+  </section>
+
+  <div class="band"><i></i></div>
+
+  <section id="runs">
+    <p class="eyebrow">Every run so far</p>
+    <h2>Where each run stands</h2>
+    <p class="lede">The big number is the latest error on held-back students. A wide gap between the two dots means it does better on students it has seen.</p>
+    <div class="cards three" id="runs-grid"></div>
+  </section>
+
+  <footer>Read from the training logs on this machine every five seconds. Examples seen is step × batch size, so runs with different batch sizes line up. Errors above 0.5 are off the charts: every run starts near 5.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const BLUE = '#0054ff', INK = '#e8efea', SOFT = 'rgba(232,239,234,0.6)', FAINT = 'rgba(232,239,234,0.4)', LINE = 'rgba(232,239,234,0.09)';
+// Finished runs are told apart by shade and dash. Blue is kept for the run in progress.
+const STYLE = {
+  'Small model, 3 questions':           { colour: 'rgba(232,239,234,0.38)', dash: [] },
+  'Small model, 3 questions, 11 facts': { colour: 'rgba(232,239,234,0.38)', dash: [2, 4] },
+  'Small model, 79 questions':          { colour: 'rgba(232,239,234,0.62)', dash: [] },
+  'Bigger model, 3 questions':          { colour: INK, dash: [7, 5] },
+  'Bigger model, 79 questions':         { colour: INK, dash: [] },
+};
+const TOP = 0.5;            // errors above this are off the charts
+const TRACK_MAX = 0.25;     // right-hand end of the small tracks on the run cards
+const colourOf = (name, run) => run.running ? BLUE : STYLE[name].colour;
+
+Chart.defaults.font.family = "'Geist', system-ui, sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = FAINT;
+
+function makeChart(id) {
+  return new Chart(document.getElementById(id), {
+    type: 'line',
+    data: { datasets: [] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: { legend: { display: false },
+                 tooltip: { backgroundColor: '#090909', borderColor: 'rgba(232,239,234,0.18)', borderWidth: 1, titleColor: SOFT, bodyColor: INK,
+                            padding: 10, cornerRadius: 2, displayColors: false, titleFont: { weight: '400' },
+                            callbacks: { title: items => Math.round(items[0].parsed.x).toLocaleString() + ' examples seen',
+                                         label: c => c.dataset.label + '  ' + c.parsed.y.toFixed(3) } } },
+      scales: {
+        x: { type: 'linear', min: 0, max: 12800, border: { color: LINE }, grid: { display: false },
+             ticks: { stepSize: 3200, callback: v => v.toLocaleString() } },
+        y: { min: 0, max: TOP, border: { display: false }, grid: { color: LINE }, ticks: { stepSize: 0.1 } },
+      },
+    },
+  });
+}
+
+// Average each training point with the ones in the 800 examples before it.
+function smooth(points) {
+  return points.map(([x], i) => {
+    const near = points.slice(0, i + 1).filter(p => p[0] > x - 800);
+    return { x, y: near.reduce((sum, p) => sum + p[1], 0) / near.length };
+  });
+}
+
+function lines(runs, key) {
+  return Object.entries(runs).map(([name, run]) => ({
+    label: name,
+    data: key === 'train' ? smooth(run.train) : run.valid.map(([x, y]) => ({ x, y })),
+    borderColor: colourOf(name, run), backgroundColor: colourOf(name, run), borderDash: run.running ? [] : STYLE[name].dash,
+    borderWidth: run.running ? 2.5 : 1.5, pointRadius: key === 'valid' ? (run.running ? 4 : 2.5) : 0,
+    pointBorderColor: '#000', pointBorderWidth: 1.5, order: run.running ? 0 : 1,
+  }));
+}
+
+// Time left for a running model, from how fast its step count has moved since this page opened.
+const firstSeen = {};
+function minutesLeft(name, run) {
+  firstSeen[name] ??= { step: run.last_step, time: Date.now() };
+  const done = run.last_step - firstSeen[name].step;
+  if (done < 30) return null;                      // too few steps watched to judge the speed
+  const msPerStep = (Date.now() - firstSeen[name].time) / done;
+  return Math.round((run.steps - run.last_step) * msPerStep / 60000);
+}
+
+const stat = (label, value, unit = '') => `<div class="card"><p class="label">${label}</p><p class="figure">${value}<small>${unit}</small></p></div>`;
+const place = v => (100 * Math.min(v, TRACK_MAX) / TRACK_MAX) + '%';
+
+// One card per run: its latest held-back error, and a small track with both of its errors on it.
+function runCard(name, run) {
+  const valid = run.valid.at(-1)?.[1], train = smooth(run.train).at(-1)?.y;
+  if (valid === undefined || train === undefined) return '';
+  const low = Math.min(valid, train), high = Math.max(valid, train);
+  const state = run.running ? `Training · step ${run.last_step.toLocaleString()} of ${run.steps.toLocaleString()}` : 'Finished';
+  return `<div class="card ${run.running ? 'live' : ''}"><p class="label">${state}</p>
+    <p class="figure">${valid.toFixed(3)}</p><p class="note">${name}</p>
+    <div class="track"><span class="rule"></span><span class="gap" style="left:${place(low)};width:calc(${place(high)} - ${place(low)})"></span>
+      <b style="left:${place(train)};background:${FAINT}"></b><b style="left:${place(valid)};background:${run.running ? BLUE : INK}"></b></div>
+    <div class="scale"><span>0</span><span>${TRACK_MAX}</span></div></div>`;
+}
+
+const keyCard = `<div class="card"><p class="label">How to read a card</p>
+  <div class="key" style="flex-direction:column;margin-top:18px">
+    <span><b style="background:${FAINT}"></b>Error on training examples</span>
+    <span><b style="background:${INK}"></b>Error on held-back students</span>
+    <span><b style="background:${BLUE}"></b>The same, for the run in progress</span></div>
+  <p class="note">Dots close together: the model does as well on new students as on ones it has seen.</p></div>`;
+
+const validChart = makeChart('valid'), trainChart = makeChart('train');
+const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+
+async function refresh() {
+  const runs = await (await fetch('/data.json')).json();
+  validChart.data.datasets = lines(runs, 'valid'); validChart.update();
+  trainChart.data.datasets = lines(runs, 'train'); trainChart.update();
+  set('key', Object.entries(runs).map(([name, run]) => {
+    const dashed = !run.running && STYLE[name].dash.length ? 'dashed' : 'solid';
+    return `<span><i style="border-top-style:${dashed};border-color:${colourOf(name, run)}"></i>${name}</span>`;
+  }).join(''));
+  set('runs-grid', Object.entries(runs).map(([name, run]) => runCard(name, run)).join('') + keyCard);
+
+  const live = Object.entries(runs).find(([, run]) => run.running);
+  document.getElementById('button').classList.toggle('idle', !live);
+  if (!live) {
+    const best = Math.min(...Object.values(runs).map(r => r.valid.at(-1)?.[1] ?? 9));
+    set('button-text', 'Nothing training');
+    set('eyebrow', 'Small models trained on real students');
+    set('title', 'Every run so far');
+    set('lede', 'No model is training right now. Every finished run is drawn below.');
+    set('stats', stat('Finished runs', Object.keys(runs).length) + stat('Lowest error', best.toFixed(3)) +
+                 stat('Examples per run', '12,800') + stat('Status', 'Idle'));
+    document.getElementById('fill').style.width = '100%';
+    return;
+  }
+  const [name, run] = live;
+  const left = minutesLeft(name, run);
+  set('button-text', 'Training now');
+  set('eyebrow', 'Training now');
+  set('title', name);
+  set('lede', 'A small model learning from what real students went on to answer. This page redraws every five seconds.');
+  set('stats',
+    stat('Step', run.last_step.toLocaleString(), 'of ' + run.steps.toLocaleString()) +
+    stat('Done', Math.round(100 * run.last_step / run.steps), '%') +
+    stat('Time left', left === null ? '…' : left, left === null ? 'timing' : 'min') +
+    stat('Held-back error', run.valid.at(-1)?.[1].toFixed(3) ?? '…'));
+  document.getElementById('fill').style.width = (100 * run.last_step / run.steps) + '%';
+}
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
