@@ -368,7 +368,7 @@ On the three trained questions:
 - Quarter strength has one gain at no cost: switching to friends' common answer falls from 30% to 20% (real 16%) with nothing forgotten.
 - Stopping early is not a dependable dial. Step 200 is the best row and step 400 the worst, 200 steps apart. Picking step 200 from this table would be choosing on the test students, so it is not claimed as a result.
 
-**Does training the bigger model on more questions stop the forgetting?** In this run, yes. The bigger model was trained on the same 79-question set that made the small model worse, with the same settings as its three-question run:
+**Does training the bigger model on more questions stop the forgetting?** Mostly. The table shows the first run; it was then repeated with two other seeds (below). The bigger model was trained on the same 79-question set that made the small model worse, with the same settings as its three-question run:
 
 | Unseen question | What happened | Small, 79 questions | Bigger, as downloaded | Bigger, 3 questions | Bigger, 79 questions | Real students |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -385,10 +385,29 @@ On the three trained questions:
 
 On the three original questions little is given up: 54% exact match against 56% for the three-question model, answers differing from the last one 31% against 33% (real 34%), switching to friends' common answer 17% against 16% (real 16%).
 
-- Tobacco and caffeine now change at the real rate, and the health answers have close to the real spread on a scale the model never trained on.
+- In this first run tobacco and caffeine change at the real rate, and the health answers have close to the real spread on a scale the model never trained on.
 - The two changes work only together. More questions made the small model worse; a bigger model lost part of its knowledge when trained on three questions; the bigger model trained on 79 kept it.
 - Not everything improved. The one opinion question, marijuana, is worse: valid answers, but two thirds of them "Strongly oppose" against 18% of students, on only 68 examples. Health answers still change far too rarely. Exact match is still below repeating the last answer on every question.
-- This is one run. Saved copies of the three-question model 200 steps apart differed by 27 points on tobacco, so this needs repeating with other seeds before it is relied on.
+
+**Is that one lucky run?** Partly. The 79-question training was repeated twice with a different seed and nothing else changed. The seed sets the order the training examples are seen in.
+
+| Unseen question | What happened | Seed 20261130 (table above) | Seed 20261201 | Seed 20261202 | Real students |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tobacco | Answer differs from their last one | 12% | 20% | 15% | 12% |
+| | Said "Not at all" | 91% | 80% | 89% | 88% |
+| | Said exactly what the student said | 86% | 76% | 83% | repeating scores 88% |
+| Caffeine | Answer differs from their last one | 42% | 41% | 40% | 42% |
+| General health (new scale) | Gave a valid option | 443 of 449 | 431 of 449 | 443 of 449 | all |
+| | Answer differs from their last one | 14% | 32% | 25% | 39% |
+| Legalising marijuana | Gave a valid option | 66 of 68 | 57 of 68 | 63 of 68 | all |
+| | Said "Strongly oppose", among valid answers | 65% | 37% | 44% | 18% |
+| | Said "Strongly favor", among valid answers | 21% | 56% | 48% | 19% |
+| Three trained questions | Said exactly what the student said | 54% | 51% | 51% | repeating scores 66% |
+
+- The exact match on tobacco was partly luck. Over three runs it is 12%, 20% and 15%, an average of 16% against a real 12%.
+- The direction holds. Every run is well below the 27% of the three-question model and the 55% of the small model, and caffeine is at the real rate in all three.
+- The marijuana answers are not stable at all: the most common answer flips between "Strongly oppose" and "Strongly favor" from one seed to the next, and neither looks like the students. No claim is made about that question.
+- The three-question model is still one run, so the 27% it is compared with has not been repeated. Saved copies of that model 200 steps apart differed by 27 points on tobacco.
 
 The data file gives column names, not wording. The personality, self-esteem and stress wording is the standard published wording of each scale, with the item numbering checked against the data (statements that should disagree with each other do). The activity and health wording was written for this test.
 
@@ -485,6 +504,7 @@ python -m mlx_lm lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data WIDE_FOL
     --batch-size 8 --grad-accumulation-steps 2 --iters 1600 --learning-rate 1e-4 --adapter-path BIG_WIDE_ADAPTERS --seed 20261130
 python analysis/mini_transfer.py DATA_FOLDER MINI_FOLDER results/mini_transfer_big_wide.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_WIDE_ADAPTERS
 python analysis/mini_eval.py MINI_FOLDER results/mini_big_wide.json --model Qwen/Qwen2.5-1.5B-Instruct --adapter BIG_WIDE_ADAPTERS
+# repeated with --seed 20261201 and --seed 20261202; results end in _seed20261201.json and _seed20261202.json
 
 # weaker versions of that trained adapter: part strength, or an earlier step (then test with --adapter as above)
 python analysis/mini_blend.py BIG_ADAPTERS BLEND_FOLDER --strength 0.5
